@@ -106,7 +106,7 @@ footer a{color:var(--soft)}
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RC={sacred:'#5b6b3a',wells:'#2f7f86',legend:'#7a4b8c',church:'#8c3b2e',people:'#b8862b',battle:'#b23a2a',leys:'#d0861c',boar:'#6b4a2b',axis:'#1d2a44',swan:'#c9a646',tests:'#4a6f9a'};
+const RC={lion:'#b5651d',belinus:'#8b2f5c',currents:'#a8842a',sacred:'#5b6b3a',wells:'#2f7f86',legend:'#7a4b8c',church:'#8c3b2e',people:'#b8862b',battle:'#b23a2a',leys:'#d0861c',boar:'#6b4a2b',axis:'#1d2a44',swan:'#c9a646',tests:'#4a6f9a'};
 const MC={longbarrow:'#3d4f22',henge:'#6a3d7a',barrow:'#8a7a52',hillfort:'#a0522d',figure:'#e8e2d0',settle:'#7c8b5a',roman:'#9b3d3d',cross:'#55606b',religious:'#7d5a44',castle:'#5a5248',village:'#a89a7a',later:'#8f8f86',other:'#b0a890'};
 const MON_ON=new Set(['longbarrow','henge','figure']);
 const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([52.6,-2.2],6);
@@ -126,10 +126,10 @@ const groups={},index=[];
 const rcount={};
 RESEARCH.features.forEach(f=>{
  const g=groups['r:'+f.l]||(groups['r:'+f.l]=L.layerGroup());rcount[f.l]=(rcount[f.l]||0)+1;
- const col=RC[f.l]||'#333';const lab=(RESEARCH.layers.find(x=>x[0]===f.l)||[])[1]||'';
+ const col=f.col||RC[f.l]||'#333';const lab=(RESEARCH.layers.find(x=>x[0]===f.l)||[])[1]||'';
  const open=()=>show(`<h3>${esc(f.n)}</h3><p class="tag">${esc(lab)}${f.src&&f.src!==lab?' · '+esc(f.src):''}</p>${f.d?'<p>'+esc(f.d)+'</p>':''}`);
  let lyr;
- if(f.g==='line'){lyr=L.polyline(f.c,{color:col,weight:3,opacity:.85});}
+ if(f.g==='line'){lyr=L.polyline(f.c,{color:col,weight:f.l==='currents'?5:3,opacity:.85,dashArray:f.l==='currents'?'2 7':null,lineCap:'round'});}
  else{lyr=L.circleMarker(f.c,{radius:7,color:'#1e1d1b',weight:1.5,fillColor:col,fillOpacity:.95});index.push({n:f.n,t:lab,r:1,ll:f.c,open,lyr});}
  lyr.bindTooltip(esc(f.n)).on('click',open).addTo(g);
 });

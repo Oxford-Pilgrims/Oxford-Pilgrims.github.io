@@ -10,4 +10,3 @@ An open research map of Britain's ancient sites, legends and landscape.
 Data: Contains Historic England data © Historic England 2026, Open Government Licence v3.0.
 Base maps: © OpenStreetMap contributors; imagery © Esri; historic OS maps courtesy of the National Library of Scotland.
 
-Scheduled monuments are protected by law: no digging or metal detecting without Historic England's consent.

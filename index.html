@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Oxford Pilgrims - Ancient Britain Map</title>
+<meta name="description" content="An open research map of Britain's ancient sites, legends and landscape: barrows, hillforts, stone circles, leys and the stories told about them.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a field guide for curious amateur researchers
+   IDEA an antiquary's annotated survey map on chalk-white paper
+   PICTURE the full-height map itself, with the research layers drawn over it
+   COLOUR parchment ground, charcoal ink, moss and ochre accents, night navy and gold for the sky lore
+   TYPE Cormorant Garamond display + Source Sans 3 text
+   LAYOUT laptop: slim title bar, 360px side panel left, map fills the rest; phone: map full screen, panel slides up from the bottom */
+:root{--paper:#f4efe3;--paper2:#ebe3d1;--ink:#2b2a27;--soft:#5e5a50;--line:#d6ccb5;--moss:#5b6b3a;--ochre:#b8862b;--navy:#1d2a44;--gold:#c9a646}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.5 "Source Sans 3",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow:hidden}
+header{display:flex;align-items:center;gap:16px;padding:10px max(16px,2vw);padding-top:max(10px,env(safe-area-inset-top));background:var(--navy);color:#f4efe3}
+header h1{font:700 26px/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:-.01em}
+header h1 span{color:var(--gold)}
+header p{margin:0;font-size:14px;opacity:.85}
+#toggle{display:none;margin-left:auto;background:var(--gold);color:var(--navy);border:0;border-radius:6px;padding:8px 14px;font:600 15px "Source Sans 3",sans-serif;min-height:40px}
+main{display:grid;grid-template-columns:360px 1fr;min-height:0}
+#panel{overflow-y:auto;border-right:1px solid var(--line);background:var(--paper);padding:14px 16px 24px}
+#map{height:100%;background:var(--paper2)}
+h2{font:700 20px/1.1 "Cormorant Garamond",Georgia,serif;margin:18px 0 8px}
+h2:first-child{margin-top:0}
+.search{position:relative}
+.search input{width:100%;font:16px "Source Sans 3",sans-serif;padding:9px 12px;border:1px solid #b9ad92;border-radius:6px;background:#fffdf7;color:var(--ink)}
+#results{list-style:none;margin:6px 0 0;padding:0;max-height:240px;overflow-y:auto}
+#results li{padding:6px 8px;border-radius:5px;cursor:pointer;display:flex;justify-content:space-between;gap:8px}
+#results li:hover,#results li:focus{background:var(--paper2);outline:none}
+#results small{color:var(--soft);white-space:nowrap;flex:none;font-size:12px}
+.bases{display:flex;gap:6px;flex-wrap:wrap}
+.bases label{flex:1 1 90px;text-align:center;border:1px solid #b9ad92;border-radius:6px;padding:7px 6px;cursor:pointer;font-size:14px}
+.bases input{position:absolute;opacity:0}
+.bases input:checked+span{font-weight:600}
+.bases label:has(input:checked){background:var(--moss);border-color:var(--moss);color:#fff}
+.layer{display:grid;grid-template-columns:20px 14px 1fr auto;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+.layer input{width:18px;height:18px;margin:0;accent-color:var(--moss)}
+.sw{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(0,0,0,.45)}
+.sw.mon{border-radius:3px;border-width:1px}
+.layer small{color:var(--soft);font-variant-numeric:tabular-nums}
+.quick{display:flex;gap:10px;font-size:13px;margin:-2px 0 4px}
+.quick button{background:none;border:0;padding:0;color:var(--moss);text-decoration:underline;cursor:pointer;font:inherit}
+#info{margin-top:6px;padding:12px 14px;border-radius:8px;background:#fffdf7;border:1px solid var(--line)}
+#info h3{font:700 21px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 4px}
+#info .tag{font-size:13px;color:var(--soft);margin:0 0 8px}
+#info p{margin:0 0 8px;white-space:pre-line}
+#info a{color:var(--moss)}
+.warn{font-size:13px;color:#7a2b1f}
+footer{font-size:12.5px;color:var(--soft);margin-top:18px;line-height:1.45}
+footer a{color:var(--soft)}
+.leaflet-container{font:14px "Source Sans 3",sans-serif}
+.leaflet-tooltip{font-size:13px}
+@media (max-width:760px){
+ header p{display:none}
+ #toggle{display:block}
+ main{grid-template-columns:1fr;position:relative}
+ #panel{position:absolute;left:0;right:0;bottom:0;max-height:62%;z-index:1000;border-right:0;border-top:2px solid var(--navy);border-radius:14px 14px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.18);transform:translateY(100%);transition:transform .25s;padding-bottom:max(24px,env(safe-area-inset-bottom))}
+ #panel.open{transform:none}
+}
+@media (prefers-reduced-motion:reduce){#panel{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Oxford <span>Pilgrims</span></h1>
+ <p>An open research map of Britain's ancient sites, legends and landscape</p>
+ <button id="toggle" aria-expanded="false" aria-controls="panel">Layers</button>
+</header>
+<main>
+ <aside id="panel">
+  <h2>Find a place</h2>
+  <div class="search"><input id="q" type="search" placeholder="Barrow, hillfort, Stratford…" autocomplete="off" aria-label="Search sites"></div>
+  <ul id="results"></ul>
+  <div id="info" hidden></div>
+  <h2>Base map</h2>
+  <div class="bases" id="bases">
+   <label><input type="radio" name="base" value="osm" checked><span>Map</span></label>
+   <label><input type="radio" name="base" value="sat"><span>Satellite</span></label>
+   <label><input type="radio" name="base" value="os1"><span>OS 1885–1900</span></label>
+  </div>
+  <h2>Our research</h2>
+  <div class="quick"><button data-g="r" data-v="1">Show all</button><button data-g="r" data-v="0">Hide all</button></div>
+  <div id="rlayers"></div>
+  <h2>Scheduled monuments</h2>
+  <div class="quick"><button data-g="m" data-v="1">Show all</button><button data-g="m" data-v="0">Hide all</button></div>
+  <div id="mlayers"></div>
+  <footer>
+   <p>Monuments from Historic England's National Heritage List (England only), sorted into types by name, so a few will be in the wrong group. Research layers are from our reading notes; positions marked "approximate" still need checking.</p>
+   <p class="warn">Scheduled monuments are protected by law. Metal detecting or digging on them without Historic England's consent is a criminal offence.</p>
+   <p>Contains Historic England data © Historic England 2026, Open Government Licence. Map © OpenStreetMap contributors (Esri topographic map when opened from a file). Satellite © Esri. Historic maps reproduced with the permission of the National Library of Scotland.</p>
+  </footer>
+ </aside>
+ <div id="map" role="region" aria-label="Map"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="data/research.js"></script>
+<script src="data/monuments.js"></script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RC={sacred:'#5b6b3a',wells:'#2f7f86',legend:'#7a4b8c',church:'#8c3b2e',people:'#b8862b',battle:'#b23a2a',leys:'#d0861c',boar:'#6b4a2b',axis:'#1d2a44',swan:'#c9a646',tests:'#4a6f9a'};
+const MC={longbarrow:'#3d4f22',henge:'#6a3d7a',barrow:'#8a7a52',hillfort:'#a0522d',figure:'#e8e2d0',settle:'#7c8b5a',roman:'#9b3d3d',cross:'#55606b',religious:'#7d5a44',castle:'#5a5248',village:'#a89a7a',later:'#8f8f86',other:'#b0a890'};
+const MON_ON=new Set(['longbarrow','henge','figure']);
+const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([52.6,-2.2],6);
+const bases={
+ osm:location.protocol==='file:'
+ ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Map © Esri and contributors'})
+ : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}),
+ sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Imagery © Esri'}),
+ os1:L.tileLayer('https://mapseries-tilesets.s3.amazonaws.com/1inch_2nd_ed/{z}/{x}/{y}.png',{maxZoom:15,attribution:'Historic OS maps: National Library of Scotland'})
+};
+let base=bases.osm.addTo(map);
+document.getElementById('bases').addEventListener('change',e=>{map.removeLayer(base);base=bases[e.target.value].addTo(map);});
+const info=document.getElementById('info');
+function show(html){info.innerHTML=html;info.hidden=false;openPanel(true);}
+const groups={},index=[];
+// research
+const rcount={};
+RESEARCH.features.forEach(f=>{
+ const g=groups['r:'+f.l]||(groups['r:'+f.l]=L.layerGroup());rcount[f.l]=(rcount[f.l]||0)+1;
+ const col=RC[f.l]||'#333';const lab=(RESEARCH.layers.find(x=>x[0]===f.l)||[])[1]||'';
+ const open=()=>show(`<h3>${esc(f.n)}</h3><p class="tag">${esc(lab)}${f.src&&f.src!==lab?' · '+esc(f.src):''}</p>${f.d?'<p>'+esc(f.d)+'</p>':''}`);
+ let lyr;
+ if(f.g==='line'){lyr=L.polyline(f.c,{color:col,weight:3,opacity:.85});}
+ else{lyr=L.circleMarker(f.c,{radius:7,color:'#1e1d1b',weight:1.5,fillColor:col,fillOpacity:.95});index.push({n:f.n,t:lab,r:1,ll:f.c,open,lyr});}
+ lyr.bindTooltip(esc(f.n)).on('click',open).addTo(g);
+});
+// monuments
+const mcount={};
+MONUMENTS.m.forEach(([la,lo,k,id,nm])=>{
+ const key=MONUMENTS.types[k][0],lab=MONUMENTS.types[k][1];mcount[key]=(mcount[key]||0)+1;
+ const g=groups['m:'+key]||(groups['m:'+key]=L.layerGroup());
+ const open=()=>show(`<h3>${esc(nm)}</h3><p class="tag">Scheduled monument · ${esc(lab)}</p><p><a href="https://historicengland.org.uk/listing/the-list/list-entry/${id}" target="_blank" rel="noopener">Historic England list entry ${id}</a></p><p class="warn">Protected by law: no digging or metal detecting without consent.</p>`);
+ const lyr=L.circleMarker([la,lo],{radius:4,color:'#3a352b',weight:.6,fillColor:MC[key],fillOpacity:.9}).bindTooltip(esc(nm)).on('click',open);
+ lyr.addTo(g);index.push({n:nm,t:lab,ll:[la,lo],open,lyr});
+});
+function row(gkey,label,col,count,on,mon){
+ const id='cb-'+gkey.replace(':','-');
+ return `<label class="layer" for="${id}"><input type="checkbox" id="${id}" data-k="${gkey}" ${on?'checked':''}><span class="sw${mon?' mon':''}" style="background:${col}"></span><span>${esc(label)}</span><small>${count.toLocaleString('en-GB')}</small></label>`;
+}
+document.getElementById('rlayers').innerHTML=RESEARCH.layers.filter(([k])=>rcount[k]).map(([k,lab])=>row('r:'+k,lab,RC[k],rcount[k],true,false)).join('');
+document.getElementById('mlayers').innerHTML=MONUMENTS.types.filter(([k])=>mcount[k]).map(([k,lab])=>row('m:'+k,lab,MC[k],mcount[k],MON_ON.has(k),true)).join('');
+const setLayer=(k,on)=>{const g=groups[k];if(!g)return;on?g.addTo(map):map.removeLayer(g);};
+document.querySelectorAll('#panel input[type=checkbox]').forEach(cb=>{setLayer(cb.dataset.k,cb.checked);cb.addEventListener('change',()=>setLayer(cb.dataset.k,cb.checked));});
+document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{
+ document.querySelectorAll(`#${b.dataset.g==='r'?'rlayers':'mlayers'} input`).forEach(cb=>{cb.checked=b.dataset.v==='1';setLayer(cb.dataset.k,cb.checked);});
+}));
+// search
+const q=document.getElementById('q'),res=document.getElementById('results');let hits=[];
+q.addEventListener('input',()=>{
+ const s=q.value.trim().toLowerCase();if(s.length<2){res.innerHTML='';hits=[];return;}
+ hits=index.filter(x=>x.n.toLowerCase().includes(s)).sort((a,b)=>(b.r||0)-(a.r||0)).slice(0,30);
+ res.innerHTML=hits.length?hits.map((x,i)=>`<li tabindex="0" data-i="${i}"><span>${esc(x.n)}</span><small>${x.r?'Our research':'Monument'}</small></li>`).join(''):'<li>No matches</li>';
+});
+const pick=i=>{const x=hits[i];if(!x)return;const g=Object.values(groups).find(g=>g.hasLayer(x.lyr));if(g&&!map.hasLayer(g)){g.addTo(map);const k=Object.keys(groups).find(k=>groups[k]===g);const cb=document.querySelector(`input[data-k="${k}"]`);if(cb)cb.checked=true;}
+ map.flyTo(x.ll,14);x.open();x.lyr.openTooltip();};
+res.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i);});
+res.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i);}});
+// mobile panel
+const panel=document.getElementById('panel'),tg=document.getElementById('toggle');
+function openPanel(force){const o=force===undefined?!panel.classList.contains('open'):force;panel.classList.toggle('open',o);tg.setAttribute('aria-expanded',o);tg.textContent=o?'Map':'Layers';}
+tg.addEventListener('click',()=>openPanel());
+}
+</script>
+</body>
+</html>

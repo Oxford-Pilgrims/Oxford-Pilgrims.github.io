@@ -40,6 +40,7 @@ h2:first-child{margin-top:0}
 .bases label{flex:1 1 90px;text-align:center;border:1px solid #b9ad92;border-radius:6px;padding:7px 6px;cursor:pointer;font-size:14px}
 .bases input{position:absolute;opacity:0}
 .bases input:checked+span{font-weight:600}
+.fadebox{margin:8px 0 4px;font-size:13px}.fadebox label{display:block;margin-bottom:2px}.fadebox input{width:100%;accent-color:var(--moss)}.znote{margin:4px 0 0;color:var(--soft);font-size:12px}
 .bases label:has(input:checked){background:var(--moss);border-color:var(--moss);color:#fff}
 .layer{display:grid;grid-template-columns:20px 14px 1fr auto;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
 .layer input{width:18px;height:18px;margin:0;accent-color:var(--moss)}
@@ -94,7 +95,9 @@ footer a{color:var(--soft)}
    <label><input type="radio" name="base" value="osm" checked><span>Map</span></label>
    <label><input type="radio" name="base" value="sat"><span>Satellite</span></label>
    <label><input type="radio" name="base" value="os1"><span>OS 1885–1900</span></label>
+   <label><input type="radio" name="base" value="os6"><span>OS six-inch 1840s–80s</span></label>
   </div>
+  <div id="fadebox" class="fadebox" hidden><label for="fade">Modern map ↔ old map</label><input type="range" id="fade" min="0" max="100" value="100"><p id="zoomnote" class="znote" hidden>Zoom in closer to see the six-inch map.</p></div>
   <h2>Our research</h2>
   <div class="quick"><button data-g="r" data-v="1">Show all</button><button data-g="r" data-v="0">Hide all</button></div>
   <div id="rlayers"></div>
@@ -104,7 +107,7 @@ footer a{color:var(--soft)}
   <footer>
    <p>Monuments from Historic England's National Heritage List (England only), sorted into types by name, so a few will be in the wrong group. Research layers are from our reading notes; positions marked "approximate" still need checking.</p>
    <p><strong>Help build this map.</strong> Spotted a mistake, or know a site, source or story we've missed? <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">How to contribute</a> · <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/issues/new" target="_blank" rel="noopener">Suggest a change</a></p>
-   <p class="warn">Scheduled monuments are protected by law. Metal detecting or digging on them without Historic England's consent is a criminal offence.</p>
+   <p class="warn">Scheduled monuments are protected by law.</p>
    <p>Contains Historic England data © Historic England 2026, Open Government Licence. Map © OpenStreetMap contributors (Esri topographic map when opened from a file). Satellite © Esri. Historic maps reproduced with the permission of the National Library of Scotland.</p>
   </footer>
  </aside>
@@ -117,7 +120,7 @@ footer a{color:var(--soft)}
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RC={mm:'#7a5c8a',lion:'#b5651d',belinus:'#8b2f5c',currents:'#a8842a',sacred:'#5b6b3a',wells:'#2f7f86',legend:'#7a4b8c',church:'#8c3b2e',people:'#b8862b',battle:'#b23a2a',leys:'#d0861c',boar:'#6b4a2b',axis:'#1d2a44',swan:'#c9a646',tests:'#4a6f9a'};
+const RC={mm:'#7a5c8a',lion:'#b5651d',belinus:'#8b2f5c',currents:'#a8842a',sacred:'#5b6b3a',wells:'#2f7f86',legend:'#7a4b8c',church:'#8c3b2e',stones:'#6b5a46',people:'#b8862b',battle:'#b23a2a',leys:'#d0861c',boar:'#6b4a2b',axis:'#1d2a44',swan:'#c9a646',tests:'#4a6f9a'};
 const MC={longbarrow:'#3d4f22',henge:'#6a3d7a',barrow:'#8a7a52',hillfort:'#a0522d',figure:'#e8e2d0',settle:'#7c8b5a',roman:'#9b3d3d',cross:'#55606b',religious:'#7d5a44',castle:'#5a5248',village:'#a89a7a',later:'#8f8f86',other:'#b0a890'};
 const MON_ON=new Set(['longbarrow','henge','figure']);
 const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([52.6,-2.2],6);
@@ -126,10 +129,22 @@ const bases={
  ? L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Map © Esri and contributors'})
  : L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}),
  sat:L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:18,keepBuffer:4,updateWhenZooming:false,attribution:'Imagery © Esri'}),
- os1:L.tileLayer('https://mapseries-tilesets.s3.amazonaws.com/1inch_2nd_ed/{z}/{x}/{y}.png',{maxZoom:15,attribution:'Historic OS maps: National Library of Scotland'})
+ os1:L.tileLayer('https://mapseries-tilesets.s3.amazonaws.com/1inch_2nd_ed/{z}/{x}/{y}.png',{maxZoom:15,attribution:'Historic OS maps courtesy of the <a href="https://maps.nls.uk/" target="_blank" rel="noopener">National Library of Scotland</a>'})
 };
-let base=bases.osm.addTo(map);
-document.getElementById('bases').addEventListener('change',e=>{map.removeLayer(base);base=bases[e.target.value].addTo(map);});
+const OS6=[['anglesey',[53.107,-4.7082,53.4431,-3.9588]],['bedfordshire',[51.8018,-0.7386,52.3692,-0.0793]],['berkshireV',[51.3387,-1.7645,51.7542,-0.4966]],['berkshire',[51.3387,-1.7645,51.7542,-0.4966]],['brecknockshire',[51.7226,-3.833,52.3164,-2.9646]],['buckinghamshire',[51.4535,-1.2061,52.2135,-0.3472]],['caernarvonshire',[52.728,-4.8377,53.3582,-3.669]],['cambridgeshire',[51.9968,-0.3019,52.767,0.5764]],['cardiganshire',[52.0353,-4.7485,52.5772,-3.5963]],['carmarthenshire',[51.6327,-4.8132,52.1433,-3.6657]],['cheshire',[52.9184,-3.279,53.5822,-1.6622]],['cornwall',[49.8511,-6.4668,51.2763,-2.88]],['cumberland',[54.146,-3.6527,55.2016,-2.2869]],['denbighshireV',[52.7832,-3.9855,53.3727,-2.8162]],['denbighshire',[52.7832,-3.9855,53.3727,-2.8162]],['derbyshire',[52.6671,-2.0822,53.5206,-1.1871]],['devonshire',[50.1889,-4.7311,51.2763,-2.88]],['dorset',[50.5538,-3.0839,51.0897,-1.7595]],['durhamV',[54.4316,-2.3543,55.0187,-1.1359]],['durham',[54.4316,-2.3543,55.0187,-1.1359]],['essexV',[51.3922,-0.0779,52.1039,1.351]],['essex',[51.3922,-0.0779,52.1039,1.351]],['flintshire',[52.8884,-3.5548,53.3736,-2.6727]],['glamorgan',[51.3465,-4.3896,51.826,-3.1063]],['gloucestershire',[51.3397,-4.0396,53.151,-0.9096]],['hampshireV',[50.5297,-2.0286,51.408,-0.6347]],['hampshire',[50.5306,-2.0254,51.4088,-0.6407]],['herefordshire',[51.8049,-3.2661,52.4027,-2.26]],['hertfordshire',[51.6569,-0.76,52.1416,0.2741]],['huntingdonshire',[52.1702,-0.5816,52.5912,0.0097]],['isle-of-manV',[53.995,-4.9141,54.476,-4.2902]],['isle-of-man',[53.995,-4.9141,54.476,-4.2902]],['kentV',[50.877,-0.1323,51.5265,1.5549]],['kent',[50.877,-0.1323,51.5265,1.5549]],['lancashireV',[53.2741,-3.3495,54.4396,-2.0025]],['lancashire',[53.2741,-3.3495,54.4396,-2.0025]],['leicestershire',[52.3784,-1.5681,52.9717,-0.6137]],['lincolnshire',[52.6034,-0.9926,53.7518,0.4047]],['merionethshire',[52.5307,-4.1955,53.0692,-3.1665]],['middlesexV',[51.3711,-0.5961,51.7329,0.1269]],['middlesex',[51.3711,-0.5961,51.7329,0.1269]],['monmouthshireV',[51.4607,-3.2676,51.9957,-2.5497]],['monmouthshire',[51.4607,-3.2676,51.9957,-2.5497]],['montgomeryshire',[52.3296,-3.9054,52.8951,-2.9559]],['norfolk',[52.3442,0.1197,53.0003,1.7905]],['northumberlandV',[54.7537,-2.7834,55.8063,-1.3977]],['northumberland',[54.7537,-2.7834,55.8063,-1.3977]],['nottinghamshire',[52.7836,-1.3548,53.5217,-0.6817]],['northamptonshire',[51.9447,-1.3515,52.6799,-0.1167]],['oxfordshireV',[51.4559,-1.7654,52.2358,-0.9114]],['oxfordshire',[51.4559,-1.7654,52.2358,-0.9114]],['pembrokeshire',[51.5866,-5.5125,52.1516,-4.435]],['radnorshire',[52.0684,-3.6909,52.4324,-2.9584]],['rutland',[52.5218,-0.8543,52.7687,-0.4017]],['shropshire',[52.2968,-3.2653,53.0085,-2.1695]],['staffordshire',[52.3734,-2.572,53.2302,-1.474]],['somerset',[50.7846,-3.9164,51.5246,-2.1698]],['suffolk',[51.9102,0.3382,52.62,1.7887]],['surreyV',[51.0529,-0.9837,51.5303,0.1471]],['surrey',[51.0529,-0.9837,51.5303,0.1471]],['sussexV',[50.6812,-1.0023,51.1588,0.9399]],['sussex',[50.6812,-1.0023,51.1588,0.9399]],['westmorlandV',[54.1663,-3.181,54.7551,-2.1216]],['westmorland',[54.1663,-3.181,54.7551,-2.1216]],['warwickshire',[51.9437,-1.9878,52.6819,-1.1871]],['wiltshire',[50.901,-2.387,51.6658,-1.4611]],['worcestershire',[51.9391,-2.6965,52.5348,-1.4707]],['yorkshireV',[53.2858,-2.776,54.6796,0.1786]],['yorkshire',[53.2858,-2.776,54.6796,0.1786]]];
+const os6=L.layerGroup(OS6.map(([n,b])=>L.tileLayer((n==='yorkshireV'?'https://geo.nls.uk/mapdata3/os/six-inch-':'https://mapseries-tilesets.s3.amazonaws.com/os/six-inch-')+n+'/{z}/{x}/{y}.png',{bounds:[[b[0],b[1]],[b[2],b[3]]],maxZoom:19,maxNativeZoom:16,minZoom:9,attribution:'OS Six Inch 1843-1882, courtesy of the <a href="https://maps.nls.uk/os/6inch-england-and-wales/" target="_blank" rel="noopener">National Library of Scotland</a>'})).concat([L.tileLayer('https://mapseries-tilesets.s3.amazonaws.com/os/6inchfirst/{z}/{x}/{y}.png',{bounds:[[54.5,-9.4],[60.9,-0.6]],maxZoom:19,maxNativeZoom:16,minZoom:9})]));
+bases.os6=os6;
+const HIST=new Set(['os1','os6']);
+let base=bases.osm.addTo(map),under=null;
+const fade=document.getElementById('fade'),fadeBox=document.getElementById('fadebox'),zoomNote=document.getElementById('zoomnote');
+function setOpacity(){const o=fade.value/100;if(base.setOpacity)base.setOpacity(o);else base.eachLayer(l=>l.setOpacity(o));}
+function noteZoom(){zoomNote.hidden=!(base===os6&&map.getZoom()<9);}
+document.getElementById('bases').addEventListener('change',e=>{
+ map.removeLayer(base);if(under){map.removeLayer(under);under=null;}
+ const v=e.target.value;
+ if(HIST.has(v)){under=bases.osm.addTo(map);base=bases[v].addTo(map);setOpacity();}else base=bases[v].addTo(map);
+ fadeBox.hidden=!HIST.has(v);noteZoom();});
+fade.addEventListener('input',setOpacity);map.on('zoomend',noteZoom);
 function siteHtml(n){
  const x=(window.SITES||{})[n];if(!x)return '';let h='';
  if(x.photos&&x.photos.length)h+='<div class="photos">'+x.photos.map(p=>`<figure><a href="photos/${encodeURI(p.f)}" target="_blank" rel="noopener"><img src="photos/${encodeURI(p.f)}" alt="${esc(p.cap)}" loading="lazy"></a><figcaption>${esc(p.cap)}${p.d?' · '+esc(p.d):''}</figcaption></figure>`).join('')+'</div>';
@@ -158,7 +173,7 @@ const mcount={};
 MONUMENTS.m.forEach(([la,lo,k,id,nm])=>{
  const key=MONUMENTS.types[k][0],lab=MONUMENTS.types[k][1];mcount[key]=(mcount[key]||0)+1;
  const g=groups['m:'+key]||(groups['m:'+key]=L.layerGroup());
- const open=()=>show(`<h3>${esc(nm)}</h3><p class="tag">Scheduled monument · ${esc(lab)}</p><p><a href="https://historicengland.org.uk/listing/the-list/list-entry/${id}" target="_blank" rel="noopener">Historic England list entry ${id}</a></p><p class="warn">Protected by law: no digging or metal detecting without consent.</p>`);
+ const open=()=>show(`<h3>${esc(nm)}</h3><p class="tag">Scheduled monument · ${esc(lab)}</p><p><a href="https://historicengland.org.uk/listing/the-list/list-entry/${id}" target="_blank" rel="noopener">Historic England list entry ${id}</a></p><p class="warn">Scheduled monument, protected by law.</p>`);
  const lyr=L.circleMarker([la,lo],{radius:4,color:'#3a352b',weight:.6,fillColor:MC[key],fillOpacity:.9}).bindTooltip(esc(nm)).on('click',open);
  lyr.addTo(g);index.push({n:nm,t:lab,ll:[la,lo],open,lyr});
 });

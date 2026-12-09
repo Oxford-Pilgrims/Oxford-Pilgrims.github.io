@@ -7,6 +7,8 @@
 <title>Oxford Pilgrims - Ancient Britain Map</title>
 <meta name="description" content="An open research map of Britain's ancient sites, legends and landscape: barrows, hillforts, stone circles, leys and the stories told about them.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.18.3/dist/leaflet-geoman.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -42,10 +44,36 @@ h2:first-child{margin-top:0}
 .bases input:checked+span{font-weight:600}
 .fadebox{margin:8px 0 4px;font-size:13px}.fadebox label{display:block;margin-bottom:2px}.fadebox input{width:100%;accent-color:var(--moss)}.znote{margin:4px 0 0;color:var(--soft);font-size:12px}
 .bases label:has(input:checked){background:var(--moss);border-color:var(--moss);color:#fff}
-.layer{display:grid;grid-template-columns:20px 14px 1fr auto;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+.layer{display:grid;grid-template-columns:20px 22px 1fr auto;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
 .layer input{width:18px;height:18px;margin:0;accent-color:var(--moss)}
-.sw{width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(0,0,0,.45)}
-.sw.mon{border-radius:3px;border-width:1px}
+.sw{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(0,0,0,.5);display:grid;place-items:center}
+.sw svg{width:15px;height:15px}
+.sw.mon{border-radius:5px;border-width:1px}
+/* map symbols: a 40px invisible tap area around a badge that grows with zoom */
+#map{--s:18px}#map.z-mid{--s:22px}#map.z-hi{--s:28px}
+.op-ic{background:none;border:0}
+.op-ic .b{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);transform:translate(-50%,-50%);border-radius:50%;border:1.5px solid #1e1d1b;display:grid;place-items:center;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:width .15s,height .15s}
+.op-ic.r .b{width:calc(var(--s) + 4px);height:calc(var(--s) + 4px);border:2px solid #1e1d1b;box-shadow:0 0 0 1.5px #f4efe3,0 1px 4px rgba(0,0,0,.4)}
+.op-ic.m .b{border-radius:5px;border-color:#3a352b}
+.op-ic.d .b{border-color:#fff;box-shadow:0 1px 4px rgba(0,0,0,.45)}
+.op-ic .b svg{width:72%;height:72%}
+.op-cl{display:grid;place-items:center;border-radius:50%;font:600 13px/1 "Source Sans 3",sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.35)}
+.op-cl.r{background:var(--navy);color:var(--gold);border:2px solid var(--gold)}
+.op-cl.m{background:rgba(91,107,58,.92);color:#fff;border:2px solid #f4efe3}
+@media (prefers-reduced-motion:reduce){.op-ic .b{transition:none}}
+.hint{font-size:13px;color:var(--soft);margin:0 0 6px}
+.dbtns{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.dbtns[hidden]{display:none}
+.btn{border:1px solid #b9ad92;background:#fffdf7;border-radius:6px;padding:7px 10px;font:600 14px "Source Sans 3",sans-serif;color:var(--ink);cursor:pointer;min-height:38px;display:inline-flex;align-items:center}
+.btn[aria-pressed=true]{background:#d4462a;border-color:#d4462a;color:#fff}
+.btn.ghost{background:none;color:#7a2b1f;border-color:#d9b9ae}
+#dlist{list-style:none;padding:0;margin:6px 0}
+#dlist li{border:1px solid var(--line);border-radius:6px;padding:6px;margin-bottom:6px;background:#fffdf7}
+.drow{display:grid;grid-template-columns:auto 1fr auto auto;gap:6px;align-items:center}
+.dk{font-size:12px;color:var(--soft)}
+.dn,.dt{font:15px "Source Sans 3",sans-serif;border:1px solid #cfc4aa;border-radius:4px;padding:5px 7px;width:100%;background:#fff;color:var(--ink)}
+.dt{margin-top:5px;resize:vertical}
+.dz,.dx{background:none;border:0;color:var(--moss);cursor:pointer;font:600 14px "Source Sans 3",sans-serif;padding:6px;min-height:34px}
+.dx{color:#7a2b1f}
 .layer small{color:var(--soft);font-variant-numeric:tabular-nums}
 .quick{display:flex;gap:10px;font-size:13px;margin:-2px 0 4px}
 .quick button{background:none;border:0;padding:0;color:var(--moss);text-decoration:underline;cursor:pointer;font:inherit}
@@ -99,6 +127,11 @@ footer a{color:var(--soft)}
    <label><input type="radio" name="base" value="lidar"><span>LiDAR (England)</span></label>
   </div>
   <div id="fadebox" class="fadebox" hidden><label for="fade">Modern map ↔ selected layer</label><input type="range" id="fade" min="0" max="100" value="100"><p id="zoomnote" class="znote" hidden>Zoom in closer to see the six-inch map.</p></div>
+  <h2>Draw on the map</h2>
+  <p class="hint">Draw lines, shapes and pins, and add a note to each. Drawings are kept in this browser only, so export them to keep or share them.</p>
+  <div class="dbtns"><button type="button" id="drawToggle" class="btn" aria-pressed="false">Start drawing</button><label class="btn" for="dimport">Import KML or GeoJSON</label><input type="file" id="dimport" accept=".kml,.geojson,.json" hidden></div>
+  <ul id="dlist"></ul>
+  <div class="dbtns" id="dexport" hidden><button type="button" class="btn" data-x="kml">Export KML</button><button type="button" class="btn" data-x="geojson">Export GeoJSON</button><button type="button" class="btn ghost" id="dclear">Clear all</button></div>
   <h2>Our research</h2>
   <div class="quick"><button data-g="r" data-v="1">Show all</button><button data-g="r" data-v="0">Hide all</button></div>
   <div id="rlayers"></div>
@@ -115,6 +148,8 @@ footer a{color:var(--soft)}
  <div id="map" role="region" aria-label="Map"></div>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.18.3/dist/leaflet-geoman.js"></script>
 <script src="data/research.js"></script>
 <script src="data/monuments.js"></script>
 <script src="data/sites.js"></script>
@@ -135,12 +170,12 @@ const bases={
 const OS6=[['anglesey',[53.107,-4.7082,53.4431,-3.9588]],['bedfordshire',[51.8018,-0.7386,52.3692,-0.0793]],['berkshireV',[51.3387,-1.7645,51.7542,-0.4966]],['berkshire',[51.3387,-1.7645,51.7542,-0.4966]],['brecknockshire',[51.7226,-3.833,52.3164,-2.9646]],['buckinghamshire',[51.4535,-1.2061,52.2135,-0.3472]],['caernarvonshire',[52.728,-4.8377,53.3582,-3.669]],['cambridgeshire',[51.9968,-0.3019,52.767,0.5764]],['cardiganshire',[52.0353,-4.7485,52.5772,-3.5963]],['carmarthenshire',[51.6327,-4.8132,52.1433,-3.6657]],['cheshire',[52.9184,-3.279,53.5822,-1.6622]],['cornwall',[49.8511,-6.4668,51.2763,-2.88]],['cumberland',[54.146,-3.6527,55.2016,-2.2869]],['denbighshireV',[52.7832,-3.9855,53.3727,-2.8162]],['denbighshire',[52.7832,-3.9855,53.3727,-2.8162]],['derbyshire',[52.6671,-2.0822,53.5206,-1.1871]],['devonshire',[50.1889,-4.7311,51.2763,-2.88]],['dorset',[50.5538,-3.0839,51.0897,-1.7595]],['durhamV',[54.4316,-2.3543,55.0187,-1.1359]],['durham',[54.4316,-2.3543,55.0187,-1.1359]],['essexV',[51.3922,-0.0779,52.1039,1.351]],['essex',[51.3922,-0.0779,52.1039,1.351]],['flintshire',[52.8884,-3.5548,53.3736,-2.6727]],['glamorgan',[51.3465,-4.3896,51.826,-3.1063]],['gloucestershire',[51.3397,-4.0396,53.151,-0.9096]],['hampshireV',[50.5297,-2.0286,51.408,-0.6347]],['hampshire',[50.5306,-2.0254,51.4088,-0.6407]],['herefordshire',[51.8049,-3.2661,52.4027,-2.26]],['hertfordshire',[51.6569,-0.76,52.1416,0.2741]],['huntingdonshire',[52.1702,-0.5816,52.5912,0.0097]],['isle-of-manV',[53.995,-4.9141,54.476,-4.2902]],['isle-of-man',[53.995,-4.9141,54.476,-4.2902]],['kentV',[50.877,-0.1323,51.5265,1.5549]],['kent',[50.877,-0.1323,51.5265,1.5549]],['lancashireV',[53.2741,-3.3495,54.4396,-2.0025]],['lancashire',[53.2741,-3.3495,54.4396,-2.0025]],['leicestershire',[52.3784,-1.5681,52.9717,-0.6137]],['lincolnshire',[52.6034,-0.9926,53.7518,0.4047]],['merionethshire',[52.5307,-4.1955,53.0692,-3.1665]],['middlesexV',[51.3711,-0.5961,51.7329,0.1269]],['middlesex',[51.3711,-0.5961,51.7329,0.1269]],['monmouthshireV',[51.4607,-3.2676,51.9957,-2.5497]],['monmouthshire',[51.4607,-3.2676,51.9957,-2.5497]],['montgomeryshire',[52.3296,-3.9054,52.8951,-2.9559]],['norfolk',[52.3442,0.1197,53.0003,1.7905]],['northumberlandV',[54.7537,-2.7834,55.8063,-1.3977]],['northumberland',[54.7537,-2.7834,55.8063,-1.3977]],['nottinghamshire',[52.7836,-1.3548,53.5217,-0.6817]],['northamptonshire',[51.9447,-1.3515,52.6799,-0.1167]],['oxfordshireV',[51.4559,-1.7654,52.2358,-0.9114]],['oxfordshire',[51.4559,-1.7654,52.2358,-0.9114]],['pembrokeshire',[51.5866,-5.5125,52.1516,-4.435]],['radnorshire',[52.0684,-3.6909,52.4324,-2.9584]],['rutland',[52.5218,-0.8543,52.7687,-0.4017]],['shropshire',[52.2968,-3.2653,53.0085,-2.1695]],['staffordshire',[52.3734,-2.572,53.2302,-1.474]],['somerset',[50.7846,-3.9164,51.5246,-2.1698]],['suffolk',[51.9102,0.3382,52.62,1.7887]],['surreyV',[51.0529,-0.9837,51.5303,0.1471]],['surrey',[51.0529,-0.9837,51.5303,0.1471]],['sussexV',[50.6812,-1.0023,51.1588,0.9399]],['sussex',[50.6812,-1.0023,51.1588,0.9399]],['westmorlandV',[54.1663,-3.181,54.7551,-2.1216]],['westmorland',[54.1663,-3.181,54.7551,-2.1216]],['warwickshire',[51.9437,-1.9878,52.6819,-1.1871]],['wiltshire',[50.901,-2.387,51.6658,-1.4611]],['worcestershire',[51.9391,-2.6965,52.5348,-1.4707]],['yorkshireV',[53.2858,-2.776,54.6796,0.1786]],['yorkshire',[53.2858,-2.776,54.6796,0.1786]]];
 const os6=L.layerGroup(OS6.map(([n,b])=>L.tileLayer((n==='yorkshireV'?'https://geo.nls.uk/mapdata3/os/six-inch-':'https://mapseries-tilesets.s3.amazonaws.com/os/six-inch-')+n+'/{z}/{x}/{y}.png',{bounds:[[b[0],b[1]],[b[2],b[3]]],maxZoom:19,maxNativeZoom:16,minZoom:9,attribution:'OS Six Inch 1843-1882, courtesy of the <a href="https://maps.nls.uk/os/6inch-england-and-wales/" target="_blank" rel="noopener">National Library of Scotland</a>'})).concat([L.tileLayer('https://mapseries-tilesets.s3.amazonaws.com/os/6inchfirst/{z}/{x}/{y}.png',{bounds:[[54.5,-9.4],[60.9,-0.6]],maxZoom:19,maxNativeZoom:16,minZoom:9})]));
 bases.os6=os6;
-bases.lidar=L.tileLayer.wms('https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wms',{layers:'Lidar_Composite_Hillshade_DTM_1m',styles:'',format:'image/png',transparent:true,version:'1.3.0',maxZoom:19,minZoom:10,attribution:'LiDAR hillshade © Environment Agency, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence</a>'});
+bases.lidar=L.tileLayer.wms('https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wms',{layers:'Lidar_Composite_Hillshade_DTM_1m',styles:'',format:'image/png',transparent:true,version:'1.3.0',maxZoom:19,attribution:'LiDAR hillshade © Environment Agency, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence</a>'});
 const HIST=new Set(['os1','os6','lidar']);
 let base=bases.osm.addTo(map),under=null;
 const fade=document.getElementById('fade'),fadeBox=document.getElementById('fadebox'),zoomNote=document.getElementById('zoomnote');
 function setOpacity(){const o=fade.value/100;if(base.setOpacity)base.setOpacity(o);else base.eachLayer(l=>l.setOpacity(o));}
-function noteZoom(){const z=map.getZoom();zoomNote.hidden=!((base===os6&&z<9)||(base===bases.lidar&&z<10));zoomNote.textContent=base===bases.lidar?'Zoom in closer to see the LiDAR (England only).':'Zoom in closer to see the six-inch map.';}
+function noteZoom(){const z=map.getZoom(),l=base===bases.lidar;zoomNote.hidden=!((base===os6&&z<9)||l);zoomNote.textContent=l?'LiDAR covers England only. Zoom in to see banks, barrows and field systems.':'Zoom in closer to see the six-inch map.';}
 document.getElementById('bases').addEventListener('change',e=>{
  map.removeLayer(base);if(under){map.removeLayer(under);under=null;}
  const v=e.target.value;
@@ -158,35 +193,80 @@ function siteHtml(n){
 }
 const info=document.getElementById('info');
 function show(html){info.innerHTML=html;info.hidden=false;openPanel(true);}
+// ---- map symbols: one small picture per type, coloured by group ----
+const G={
+ longbarrow:'<rect x="2.5" y="9" width="19" height="6.5" rx="3.25" fill="currentColor" stroke="none"/>',
+ henge:[0,45,90,135,180,225,270,315].map(a=>{const r=a*Math.PI/180;return `<circle cx="${(12+7.2*Math.cos(r)).toFixed(2)}" cy="${(12+7.2*Math.sin(r)).toFixed(2)}" r="2" fill="currentColor" stroke="none"/>`;}).join(''),
+ barrow:'<path d="M3 17.5a9 8.5 0 0 1 18 0z" fill="currentColor" stroke="none"/>',
+ hillfort:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/>',
+ figure:'<path d="M4 15.5c2-4 5-6 9-5.5L16 6.5l2 .5-.5 3 1.5 1.5M8 13l-2.5 5M13 13.5l1 4.5M17.5 12l.5 5"/>',
+ settle:'<path d="M3.5 12.5 12 5l8.5 7.5"/><path d="M6 11v8.5h12V11"/>',
+ roman:'<rect x="4.5" y="4.5" width="15" height="15" rx="2"/><circle cx="12" cy="12" r="2.2" fill="currentColor" stroke="none"/>',
+ cross:'<path d="M10 3h4v5.5h5.5v4H14V21h-4v-8.5H4.5v-4H10z" fill="currentColor" stroke="none"/>',
+ religious:'<path d="M12 2.5v5M9.5 4.5h5"/><path d="M5 21v-8.5l7-4.5 7 4.5V21z" fill="currentColor" stroke="none"/>',
+ castle:'<path d="M5 21V6.5h3v3h2.5v-3h3v3H16v-3h3V21z" fill="currentColor" stroke="none"/>',
+ village:'<rect x="3.5" y="12.5" width="7" height="7" fill="currentColor" stroke="none"/><rect x="13.5" y="12.5" width="7" height="7" fill="currentColor" stroke="none"/><rect x="8.5" y="3.5" width="7" height="7" fill="currentColor" stroke="none"/>',
+ later:'<path d="M2.5 17h19M5 17c0-4 3-7 7-7s7 3 7 7"/>',
+ other:'<circle cx="12" cy="12" r="4" fill="currentColor" stroke="none"/>',
+ sacred:'<path d="m12 2.5 2.6 6.4 6.9.5-5.3 4.4 1.7 6.7L12 16.8l-5.9 3.7 1.7-6.7-5.3-4.4 6.9-.5z" fill="currentColor" stroke="none"/>',
+ wells:'<path d="M12 2.5c4.5 5.5 6.5 9 6.5 12a6.5 6.5 0 0 1-13 0c0-3 2-6.5 6.5-12z" fill="currentColor" stroke="none"/>',
+ legend:'<path d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"/><path d="M12 6.5v13"/>',
+ stones:'<path d="M8.5 21V8.5C8.5 5 10 3 12 3s3.5 2 3.5 5.5V21z" fill="currentColor" stroke="none"/>',
+ people:'<path d="M3.5 18 5 7.5l4.5 4.5L12 5l2.5 7L19 7.5l1.5 10.5z" fill="currentColor" stroke="none"/>',
+ battle:'<path d="M5 5l11 11M19 5 8 16M14 18l4-4M10 18l-4-4M3.5 20.5 6 18M20.5 20.5 18 18"/>',
+ boar:'<path d="M4 7l6 5-6 5M12 7l6 5-6 5"/>',
+ leys:'<path d="M4 19 20 5"/><circle cx="4" cy="19" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="20" cy="5" r="2.2" fill="currentColor"/>',
+ axis:'<circle cx="12" cy="12" r="7.5"/><path d="M12 2v20M2 12h20"/>',
+ swan:'<path d="M5 19h12c2.5 0 4-2 3-4.5-1-2-4-2-6.5-1 .5-3 .5-6-.5-8-1-1.8-3.5-1.5-3.5.5"/><path d="M5 19c-1.5-2 0-4 3-4h5"/>',
+ tests:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>',
+ lion:'<path d="M8 15a4 4 0 1 1 4-4v5.5c0 2 2 3 4.5 2"/>',
+ wave:'<path d="M2.5 12c2.5-4 5-4 7.5 0s5 4 7.5 0 2.5-2 4 0"/>',
+ pin:'<circle cx="12" cy="10" r="3" fill="currentColor" stroke="none"/><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/>'
+};
+G.church=G.religious;G.mm=G.currents=G.belinus=G.wave;
+const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[k]||G.other}</svg>`;
+const ink=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>170?'#2b2a27':'#fff';};
+const icons={};
+const iconFor=(k,col,kind)=>icons[kind+k+col]||(icons[kind+k+col]=L.divIcon({className:'op-ic '+kind,html:`<span class="b" style="background:${col};color:${ink(col)}">${svg(k)}</span>`,iconSize:[40,40],iconAnchor:[20,20],tooltipAnchor:[0,-14]}));
+const mapEl=document.getElementById('map');
+function sizeByZoom(){const z=map.getZoom();mapEl.classList.toggle('z-mid',z>=9&&z<13);mapEl.classList.toggle('z-hi',z>=13);}
+map.on('zoomend',sizeByZoom);sizeByZoom();
+// ---- clustering: nearby sites merge into a numbered bubble; tap it to zoom in ----
+const clusterIcon=kind=>c=>{const n=c.getChildCount(),s=n<10?34:n<100?40:n<1000?46:54;return L.divIcon({html:`<span>${n.toLocaleString('en-GB')}</span>`,className:'op-cl '+kind,iconSize:[s,s]});};
+const radius=z=>z<8?70:z<12?55:z<15?40:25;
+const cluOpts=kind=>({maxClusterRadius:radius,iconCreateFunction:clusterIcon(kind),showCoverageOnHover:false,spiderfyOnMaxZoom:true,chunkedLoading:true,removeOutsideVisibleBounds:true});
+const mClu=L.markerClusterGroup(cluOpts('m')).addTo(map);
+const rClu=L.markerClusterGroup(cluOpts('r')).addTo(map);
 const groups={},index=[];
+const grp=(k,clu)=>groups[k]||(groups[k]={pts:[],lines:L.layerGroup(),on:false,clu});
 // research
 const rcount={};
 RESEARCH.features.forEach(f=>{
- const g=groups['r:'+f.l]||(groups['r:'+f.l]=L.layerGroup());rcount[f.l]=(rcount[f.l]||0)+1;
+ const key='r:'+f.l,g=grp(key,rClu);rcount[f.l]=(rcount[f.l]||0)+1;
  const col=f.col||RC[f.l]||'#333';const lab=(RESEARCH.layers.find(x=>x[0]===f.l)||[])[1]||'';
  const open=()=>show(`<h3>${esc(f.n)}</h3><p class="tag">${esc(lab)}${f.src&&f.src!==lab?' · '+esc(f.src):''}</p>${f.d?'<p>'+esc(f.d)+'</p>':''}${siteHtml(f.n)}`);
  let lyr;
- if(f.g==='line'){lyr=L.polyline(f.c,{color:col,weight:(f.l==='currents'||f.l==='mm')?5:3,opacity:.85,dashArray:(f.l==='currents'||f.l==='mm')?'2 7':null,lineCap:'round'});}
- else{lyr=L.circleMarker(f.c,{radius:7,color:'#1e1d1b',weight:1.5,fillColor:col,fillOpacity:.95});index.push({n:f.n,t:lab,r:1,ll:f.c,open,lyr});}
- lyr.bindTooltip(esc(f.n)).on('click',open).addTo(g);
+ if(f.g==='line'){lyr=L.polyline(f.c,{color:col,weight:(f.l==='currents'||f.l==='mm')?5:3,opacity:.85,dashArray:(f.l==='currents'||f.l==='mm')?'2 7':null,lineCap:'round'});lyr.addTo(g.lines);}
+ else{lyr=L.marker(f.c,{icon:iconFor(f.l,col,'r'),zIndexOffset:500,title:f.n,alt:f.n});g.pts.push(lyr);index.push({n:f.n,t:lab,r:1,ll:f.c,open,lyr,k:key,clu:rClu});}
+ lyr.bindTooltip(esc(f.n)).on('click',open);
 });
 // monuments
 const mcount={};
 MONUMENTS.m.forEach(([la,lo,k,id,nm])=>{
  const key=MONUMENTS.types[k][0],lab=MONUMENTS.types[k][1];mcount[key]=(mcount[key]||0)+1;
- const g=groups['m:'+key]||(groups['m:'+key]=L.layerGroup());
+ const g=grp('m:'+key,mClu);
  const open=()=>show(`<h3>${esc(nm)}</h3><p class="tag">Scheduled monument · ${esc(lab)}</p><p><a href="https://historicengland.org.uk/listing/the-list/list-entry/${id}" target="_blank" rel="noopener">Historic England list entry ${id}</a></p><p class="warn">Scheduled monument, protected by law.</p>`);
- const lyr=L.circleMarker([la,lo],{radius:4,color:'#3a352b',weight:.6,fillColor:MC[key],fillOpacity:.9}).bindTooltip(esc(nm)).on('click',open);
- lyr.addTo(g);index.push({n:nm,t:lab,ll:[la,lo],open,lyr});
+ const lyr=L.marker([la,lo],{icon:iconFor(key,MC[key],'m'),title:nm,alt:nm}).bindTooltip(esc(nm)).on('click',open);
+ g.pts.push(lyr);index.push({n:nm,t:lab,ll:[la,lo],open,lyr,k:'m:'+key,clu:mClu});
 });
-function row(gkey,label,col,count,on,mon){
+function row(gkey,label,col,count,on,mon,k){
  const id='cb-'+gkey.replace(':','-');
- return `<label class="layer" for="${id}"><input type="checkbox" id="${id}" data-k="${gkey}" ${on?'checked':''}><span class="sw${mon?' mon':''}" style="background:${col}"></span><span>${esc(label)}</span><small>${count.toLocaleString('en-GB')}</small></label>`;
+ return `<label class="layer" for="${id}"><input type="checkbox" id="${id}" data-k="${gkey}" ${on?'checked':''}><span class="sw${mon?' mon':''}" style="background:${col};color:${ink(col)}">${svg(k)}</span><span>${esc(label)}</span><small>${count.toLocaleString('en-GB')}</small></label>`;
 }
-document.getElementById('rlayers').innerHTML=RESEARCH.layers.filter(([k])=>rcount[k]).map(([k,lab])=>row('r:'+k,lab,RC[k],rcount[k],true,false)).join('');
-document.getElementById('mlayers').innerHTML=MONUMENTS.types.filter(([k])=>mcount[k]).map(([k,lab])=>row('m:'+k,lab,MC[k],mcount[k],MON_ON.has(k),true)).join('');
-const setLayer=(k,on)=>{const g=groups[k];if(!g)return;on?g.addTo(map):map.removeLayer(g);};
-document.querySelectorAll('#panel input[type=checkbox]').forEach(cb=>{setLayer(cb.dataset.k,cb.checked);cb.addEventListener('change',()=>setLayer(cb.dataset.k,cb.checked));});
+document.getElementById('rlayers').innerHTML=RESEARCH.layers.filter(([k])=>rcount[k]).map(([k,lab])=>row('r:'+k,lab,RC[k],rcount[k],true,false,k)).join('');
+document.getElementById('mlayers').innerHTML=MONUMENTS.types.filter(([k])=>mcount[k]).map(([k,lab])=>row('m:'+k,lab,MC[k],mcount[k],MON_ON.has(k),true,k)).join('');
+const setLayer=(k,on)=>{const g=groups[k];if(!g||g.on===on)return;g.on=on;if(on){g.clu.addLayers(g.pts);g.lines.addTo(map);}else{g.clu.removeLayers(g.pts);map.removeLayer(g.lines);}};
+document.querySelectorAll('#rlayers input,#mlayers input').forEach(cb=>{setLayer(cb.dataset.k,cb.checked);cb.addEventListener('change',()=>setLayer(cb.dataset.k,cb.checked));});
 document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll(`#${b.dataset.g==='r'?'rlayers':'mlayers'} input`).forEach(cb=>{cb.checked=b.dataset.v==='1';setLayer(cb.dataset.k,cb.checked);});
 }));
@@ -197,8 +277,73 @@ q.addEventListener('input',()=>{
  hits=index.filter(x=>x.n.toLowerCase().includes(s)).sort((a,b)=>(b.r||0)-(a.r||0)).slice(0,30);
  res.innerHTML=hits.length?hits.map((x,i)=>`<li tabindex="0" data-i="${i}"><span>${esc(x.n)}</span><small>${x.r?'Our research':'Monument'}</small></li>`).join(''):'<li>No matches</li>';
 });
-const pick=i=>{const x=hits[i];if(!x)return;const g=Object.values(groups).find(g=>g.hasLayer(x.lyr));if(g&&!map.hasLayer(g)){g.addTo(map);const k=Object.keys(groups).find(k=>groups[k]===g);const cb=document.querySelector(`input[data-k="${k}"]`);if(cb)cb.checked=true;}
- map.flyTo(x.ll,14);x.open();x.lyr.openTooltip();};
+const pick=i=>{const x=hits[i];if(!x)return;
+ if(!groups[x.k].on){setLayer(x.k,true);const cb=document.querySelector(`input[data-k="${x.k}"]`);if(cb)cb.checked=true;}
+ x.open();
+ map.once('moveend',()=>x.clu.zoomToShowLayer(x.lyr,()=>x.lyr.openTooltip()));
+ map.flyTo(x.ll,Math.max(map.getZoom(),14));};
+// ---- drawing: lines, shapes and pins with notes, kept in this browser ----
+const PEN='#d4462a',DKEY='op-drawings-v1';
+L.PM.setOptIn(true);
+const mine=L.featureGroup().addTo(map);
+const pinIcon=L.divIcon({className:'op-ic d',html:`<span class="b" style="background:${PEN};color:#fff">${svg('pin')}</span>`,iconSize:[40,40],iconAnchor:[20,20],tooltipAnchor:[0,-14]});
+map.pm.setGlobalOptions({layerGroup:mine,pathOptions:{color:PEN,weight:3,fillOpacity:.12},templineStyle:{color:PEN},hintlineStyle:{color:PEN,dashArray:[5,5]},markerStyle:{icon:pinIcon},snappable:false,pmIgnore:false});
+const PMC={position:'topleft',drawCircle:false,drawCircleMarker:false,drawText:false,cutPolygon:false,rotateMode:false,drawMarker:true,drawPolyline:true,drawPolygon:true,drawRectangle:true,editMode:true,dragMode:true,removalMode:true};
+const dlist=document.getElementById('dlist'),dexport=document.getElementById('dexport'),dtog=document.getElementById('drawToggle'),dclear=document.getElementById('dclear');
+let did=0;
+const props=l=>{l.feature=l.feature||{type:'Feature',properties:{}};const p=l.feature.properties=l.feature.properties||{};if(!p.id)p.id='d'+Date.now().toString(36)+(did++);if(p.name==null)p.name='';if(p.note==null)p.note='';return p;};
+const kindOf=l=>l instanceof L.Marker?'Pin':l instanceof L.Polygon?'Shape':'Line';
+const busy=()=>map.pm.globalEditModeEnabled()||map.pm.globalRemovalModeEnabled()||map.pm.globalDragModeEnabled();
+function km(l){const a=l.getLatLngs().flat(Infinity);let d=0;for(let i=1;i<a.length;i++)d+=a[i-1].distanceTo(a[i]);return d/1000;}
+function persist(){try{localStorage.setItem(DKEY,JSON.stringify(mine.toGeoJSON()));}catch(e){}}
+function showDrawing(l){const p=props(l),k=kindOf(l);show(`<h3>${esc(p.name||'Untitled '+k.toLowerCase())}</h3><p class="tag">My drawing · ${k}${k==='Line'?' · '+km(l).toFixed(2)+' km long':''}</p>${p.note?'<p>'+esc(p.note)+'</p>':'<p class="tag">No note yet. Add one under "Draw on the map".</p>'}`);}
+function hook(l){props(l);if(l.options.pmIgnore!==false){l.options.pmIgnore=false;L.PM.reInitLayer(l);}
+ if(!l._op){l._op=1;l.on('click',()=>{if(!busy())showDrawing(l);});l.on('pm:edit pm:dragend',persist);l.bindTooltip(x=>esc(props(x).name||kindOf(x)));}}
+function render(){const ls=mine.getLayers();dexport.hidden=!ls.length;
+ dlist.innerHTML=ls.map(l=>{const p=props(l);return `<li data-id="${p.id}"><div class="drow"><span class="dk">${kindOf(l)}</span><input class="dn" value="${esc(p.name)}" placeholder="Name" aria-label="Name"><button type="button" class="dz">Show</button><button type="button" class="dx" aria-label="Delete this drawing">✕</button></div><textarea class="dt" rows="2" placeholder="Notes: what is it, and where does the idea come from?" aria-label="Notes">${esc(p.note)}</textarea></li>`;}).join('');}
+const byId=id=>mine.getLayers().find(l=>props(l).id===id);
+dlist.addEventListener('input',e=>{const li=e.target.closest('li[data-id]');const l=li&&byId(li.dataset.id);if(!l)return;const p=props(l);if(e.target.classList.contains('dn'))p.name=e.target.value;if(e.target.classList.contains('dt'))p.note=e.target.value;persist();});
+dlist.addEventListener('click',e=>{const li=e.target.closest('li[data-id]');const l=li&&byId(li.dataset.id);if(!l)return;
+ if(e.target.classList.contains('dz')){if(l.getBounds)map.fitBounds(l.getBounds(),{maxZoom:16,padding:[30,30]});else map.setView(l.getLatLng(),Math.max(map.getZoom(),15));showDrawing(l);}
+ if(e.target.classList.contains('dx')){mine.removeLayer(l);persist();render();}});
+map.on('pm:create',e=>{const l=e.layer;if(!mine.hasLayer(l))mine.addLayer(l);hook(l);persist();render();
+ if(innerWidth>760){const i=dlist.querySelector(`li[data-id="${props(l).id}"] .dn`);if(i)i.focus();}});
+map.on('pm:remove',()=>{persist();render();});
+dtog.addEventListener('click',()=>{const on=dtog.getAttribute('aria-pressed')!=='true';dtog.setAttribute('aria-pressed',on);dtog.textContent=on?'Stop drawing':'Start drawing';
+ if(!on){const pm=map.pm,t=f=>{try{f();}catch(e){}};t(()=>pm.disableDraw());if(pm.globalEditModeEnabled())t(()=>pm.disableGlobalEditMode());if(pm.globalDragModeEnabled())t(()=>pm.disableGlobalDragMode());if(pm.globalRemovalModeEnabled())t(()=>pm.disableGlobalRemovalMode());}
+ if(on)map.pm.addControls(PMC);else map.pm.removeControls();if(on)openPanel(false);});
+function flat(l,p,out){if(l instanceof L.Marker||l instanceof L.Polyline){l.feature={type:'Feature',properties:Object.assign({},p)};delete l.feature.properties.id;out.push(l);}else if(l.eachLayer)l.eachLayer(s=>flat(s,p,out));}
+function addGeo(fc){const out=[];L.geoJSON(fc,{pointToLayer:(f,ll)=>L.marker(ll,{icon:pinIcon}),style:()=>({color:PEN,weight:3,fillOpacity:.12})}).eachLayer(l=>flat(l,(l.feature||{}).properties||{},out));
+ out.forEach(l=>{const p=l.feature.properties;p.name=String(p.name??p.Name??p.title??'');p.note=String(p.note??p.description??p.desc??'');mine.addLayer(l);hook(l);});return out;}
+try{const s=localStorage.getItem(DKEY);if(s)addGeo(JSON.parse(s));}catch(e){}
+render();
+function kml2geo(txt){const d=new DOMParser().parseFromString(txt,'text/xml'),fs=[];
+ const co=s=>s.trim().split(/\s+/).map(t=>t.split(',').map(Number)).filter(a=>a.length>=2&&isFinite(a[0])&&isFinite(a[1])).map(a=>[a[0],a[1]]);
+ const kid=(el,n)=>[...el.children].find(c=>c.localName===n);
+ [...d.getElementsByTagNameNS('*','Placemark')].forEach(pm=>{
+  const p={name:(kid(pm,'name')?.textContent||'').trim(),note:(kid(pm,'description')?.textContent||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim()};
+  const all=n=>[...pm.getElementsByTagNameNS('*',n)];
+  all('Point').forEach(g=>{const c=g.getElementsByTagNameNS('*','coordinates')[0];const a=c&&co(c.textContent)[0];if(a)fs.push({type:'Feature',properties:{...p},geometry:{type:'Point',coordinates:a}});});
+  all('LineString').forEach(g=>{const c=g.getElementsByTagNameNS('*','coordinates')[0];const a=c?co(c.textContent):[];if(a.length>1)fs.push({type:'Feature',properties:{...p},geometry:{type:'LineString',coordinates:a}});});
+  all('Polygon').forEach(g=>{const ring=n=>[...g.getElementsByTagNameNS('*',n)].map(b=>{const c=b.getElementsByTagNameNS('*','coordinates')[0];return c?co(c.textContent):[];}).filter(r=>r.length>2);
+   const o=ring('outerBoundaryIs');if(o.length)fs.push({type:'Feature',properties:{...p},geometry:{type:'Polygon',coordinates:o.concat(ring('innerBoundaryIs'))}});});
+ });return {type:'FeatureCollection',features:fs};}
+function geo2kml(fc){const c=a=>a.map(q=>q[0].toFixed(6)+','+q[1].toFixed(6)).join(' ');
+ const ln=a=>`<LineString><tessellate>1</tessellate><coordinates>${c(a)}</coordinates></LineString>`;
+ const pg=rs=>`<Polygon>${rs.map((r,i)=>{const t=i?'innerBoundaryIs':'outerBoundaryIs';return `<${t}><LinearRing><coordinates>${c(r)}</coordinates></LinearRing></${t}>`;}).join('')}</Polygon>`;
+ const geom=g=>g.type==='Point'?`<Point><coordinates>${c([g.coordinates])}</coordinates></Point>`:g.type==='LineString'?ln(g.coordinates):g.type==='MultiLineString'?'<MultiGeometry>'+g.coordinates.map(ln).join('')+'</MultiGeometry>':g.type==='Polygon'?pg(g.coordinates):g.type==='MultiPolygon'?'<MultiGeometry>'+g.coordinates.map(pg).join('')+'</MultiGeometry>':'';
+ return '<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Oxford Pilgrims drawings</name><Style id="d"><LineStyle><color>ff2a46d4</color><width>3</width></LineStyle><PolyStyle><color>402a46d4</color></PolyStyle><IconStyle><color>ff2a46d4</color></IconStyle></Style>\n'
+  +fc.features.map(f=>`<Placemark><name>${esc(f.properties.name||'')}</name><description>${esc(f.properties.note||'')}</description><styleUrl>#d</styleUrl>${geom(f.geometry)}</Placemark>`).join('\n')+'\n</Document></kml>';}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+dexport.addEventListener('click',e=>{const x=e.target.dataset.x;if(!x)return;const fc=mine.toGeoJSON();fc.features.forEach(f=>delete f.properties.id);const day=new Date().toISOString().slice(0,10);
+ if(x==='kml')download(`oxford-pilgrims-drawings-${day}.kml`,geo2kml(fc),'application/vnd.google-earth.kml+xml');else download(`oxford-pilgrims-drawings-${day}.geojson`,JSON.stringify(fc,null,1),'application/geo+json');});
+document.getElementById('dimport').addEventListener('change',async e=>{const fl=e.target.files[0];if(!fl)return;e.target.value='';
+ try{const t=await fl.text();const fc=/\.kml$/i.test(fl.name)||t.trim().startsWith('<')?kml2geo(t):JSON.parse(t);const out=addGeo(fc);persist();render();
+  if(out.length){map.fitBounds(L.featureGroup(out).getBounds(),{maxZoom:15,padding:[30,30]});show(`<h3>Imported ${out.length} drawing${out.length>1?'s':''}</h3><p class="tag">From ${esc(fl.name)}</p>`);}
+  else show('<h3>Nothing to import</h3><p>No points, lines or shapes were found in that file.</p>');}
+ catch(err){show('<h3>Could not read that file</h3><p>Please choose a KML or GeoJSON file.</p>');}});
+let clearArm=0;dclear.addEventListener('click',()=>{if(!clearArm){clearArm=setTimeout(()=>{clearArm=0;dclear.textContent='Clear all';},4000);dclear.textContent='Tap again to delete all';return;}
+ clearTimeout(clearArm);clearArm=0;dclear.textContent='Clear all';mine.clearLayers();persist();render();});
 res.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i);});
 res.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i);}});
 // mobile panel

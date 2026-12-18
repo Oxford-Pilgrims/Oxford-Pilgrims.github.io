@@ -153,10 +153,11 @@ footer a{color:var(--soft)}
 <script src="data/research.js"></script>
 <script src="data/monuments.js"></script>
 <script src="data/sites.js"></script>
+<script src="data/battlefields.js"></script>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const RC={mm:'#7a5c8a',lion:'#b5651d',belinus:'#8b2f5c',currents:'#a8842a',sacred:'#5b6b3a',wells:'#2f7f86',legend:'#7a4b8c',church:'#8c3b2e',stones:'#6b5a46',people:'#b8862b',battle:'#b23a2a',leys:'#d0861c',boar:'#6b4a2b',axis:'#1d2a44',swan:'#c9a646',tests:'#4a6f9a'};
+const RC={mm:'#7a5c8a',lion:'#b5651d',belinus:'#8b2f5c',currents:'#a8842a',sacred:'#5b6b3a',wells:'#2f7f86',legend:'#7a4b8c',church:'#8c3b2e',stones:'#6b5a46',people:'#b8862b',battle:'#b23a2a',leys:'#d0861c',boar:'#6b4a2b',axis:'#1d2a44',swan:'#c9a646',tests:'#4a6f9a',visits:'#2e6f4e'};
 const MC={longbarrow:'#3d4f22',henge:'#6a3d7a',barrow:'#8a7a52',hillfort:'#a0522d',figure:'#e8e2d0',settle:'#7c8b5a',roman:'#9b3d3d',cross:'#55606b',religious:'#7d5a44',castle:'#5a5248',village:'#a89a7a',later:'#8f8f86',other:'#b0a890'};
 const MON_ON=new Set(['longbarrow','henge','figure']);
 const map=L.map('map',{preferCanvas:true,zoomControl:true}).setView([52.6,-2.2],6);
@@ -223,7 +224,7 @@ const G={
  wave:'<path d="M2.5 12c2.5-4 5-4 7.5 0s5 4 7.5 0 2.5-2 4 0"/>',
  pin:'<circle cx="12" cy="10" r="3" fill="currentColor" stroke="none"/><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/>'
 };
-G.church=G.religious;G.mm=G.currents=G.belinus=G.wave;
+G.church=G.religious;G.visits=G.pin;G.mm=G.currents=G.belinus=G.wave;
 const svg=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${G[k]||G.other}</svg>`;
 const ink=h=>{const n=parseInt(h.slice(1),16),r=n>>16,g=n>>8&255,b=n&255;return (0.299*r+0.587*g+0.114*b)>170?'#2b2a27':'#fff';};
 const icons={};
@@ -259,12 +260,20 @@ MONUMENTS.m.forEach(([la,lo,k,id,nm])=>{
  const lyr=L.marker([la,lo],{icon:iconFor(key,MC[key],'m'),title:nm,alt:nm}).bindTooltip(esc(nm)).on('click',open);
  g.pts.push(lyr);index.push({n:nm,t:lab,ll:[la,lo],open,lyr,k:'m:'+key,clu:mClu});
 });
+// registered battlefields (Historic England, National Heritage List for England)
+const BFC='#8c2d19',BF=window.BATTLEFIELDS||[],bkey='m:battlefield',bg=grp(bkey,mClu);
+BF.forEach(b=>{
+ const open=()=>show(`<h3>${esc(b.n)}</h3><p class="tag">Registered battlefield · Historic England${b.km<=161?' · about '+Math.round(b.km/1.609)+' miles from Coventry':''}</p><p>Registered area: ${b.ha.toLocaleString('en-GB')} hectares (dashed outline on the map).</p><p><a href="https://historicengland.org.uk/listing/the-list/list-entry/${b.id}" target="_blank" rel="noopener">Historic England list entry ${b.id}</a></p>`);
+ const mk=L.marker(b.c,{icon:iconFor('battle',BFC,'m'),title:b.n,alt:b.n}).bindTooltip(esc(b.n)).on('click',open);bg.pts.push(mk);
+ L.polygon(b.p,{color:BFC,weight:2,fillOpacity:.1,dashArray:'6 4'}).bindTooltip(esc(b.n)).on('click',open).addTo(bg.lines);
+ index.push({n:b.n,t:'Registered battlefield',ll:b.c,open,lyr:mk,k:bkey,clu:mClu});
+});
 function row(gkey,label,col,count,on,mon,k){
  const id='cb-'+gkey.replace(':','-');
  return `<label class="layer" for="${id}"><input type="checkbox" id="${id}" data-k="${gkey}" ${on?'checked':''}><span class="sw${mon?' mon':''}" style="background:${col};color:${ink(col)}">${svg(k)}</span><span>${esc(label)}</span><small>${count.toLocaleString('en-GB')}</small></label>`;
 }
 document.getElementById('rlayers').innerHTML=RESEARCH.layers.filter(([k])=>rcount[k]).map(([k,lab])=>row('r:'+k,lab,RC[k],rcount[k],true,false,k)).join('');
-document.getElementById('mlayers').innerHTML=MONUMENTS.types.filter(([k])=>mcount[k]).map(([k,lab])=>row('m:'+k,lab,MC[k],mcount[k],MON_ON.has(k),true,k)).join('');
+document.getElementById('mlayers').innerHTML=MONUMENTS.types.filter(([k])=>mcount[k]).map(([k,lab])=>row('m:'+k,lab,MC[k],mcount[k],MON_ON.has(k),true,k)).join('')+(BF.length?row(bkey,'Registered battlefields (England)',BFC,BF.length,true,true,'battle'):'');
 const setLayer=(k,on)=>{const g=groups[k];if(!g||g.on===on)return;g.on=on;if(on){g.clu.addLayers(g.pts);g.lines.addTo(map);}else{g.clu.removeLayers(g.pts);map.removeLayer(g.lines);}};
 document.querySelectorAll('#rlayers input,#mlayers input').forEach(cb=>{setLayer(cb.dataset.k,cb.checked);cb.addEventListener('change',()=>setLayer(cb.dataset.k,cb.checked));});
 document.querySelectorAll('.quick button').forEach(b=>b.addEventListener('click',()=>{
@@ -275,7 +284,7 @@ const q=document.getElementById('q'),res=document.getElementById('results');let 
 q.addEventListener('input',()=>{
  const s=q.value.trim().toLowerCase();if(s.length<2){res.innerHTML='';hits=[];return;}
  hits=index.filter(x=>x.n.toLowerCase().includes(s)).sort((a,b)=>(b.r||0)-(a.r||0)).slice(0,30);
- res.innerHTML=hits.length?hits.map((x,i)=>`<li tabindex="0" data-i="${i}"><span>${esc(x.n)}</span><small>${x.r?'Our research':'Monument'}</small></li>`).join(''):'<li>No matches</li>';
+ res.innerHTML=hits.length?hits.map((x,i)=>`<li tabindex="0" data-i="${i}"><span>${esc(x.n)}</span><small>${x.r?'Our research':x.k==='m:battlefield'?'Battlefield':'Monument'}</small></li>`).join(''):'<li>No matches</li>';
 });
 const pick=i=>{const x=hits[i];if(!x)return;
  if(!groups[x.k].on){setLayer(x.k,true);const cb=document.querySelector(`input[data-k="${x.k}"]`);if(cb)cb.checked=true;}

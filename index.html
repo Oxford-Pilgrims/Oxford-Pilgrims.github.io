@@ -26,8 +26,11 @@ header{display:flex;align-items:center;gap:16px;padding:10px max(16px,2vw);paddi
 header h1{font:700 26px/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:-.01em}
 header h1 span{color:var(--gold)}
 header p{margin:0;font-size:14px;opacity:.85}
-.kofi{margin-left:auto;flex:none}
-.kofi .btn-container{display:block}
+.hlinks{margin-left:auto;flex:none;display:flex;align-items:center;gap:14px}
+.hlinks .btn-container{display:block}
+.insta{display:inline-flex;align-items:center;gap:6px;color:var(--gold);text-decoration:none;font:600 14px "Source Sans 3",sans-serif;min-height:40px}
+.insta:hover,.insta:focus-visible{text-decoration:underline}
+.insta svg{width:20px;height:20px;flex:none}
 #toggle{display:none;background:var(--gold);color:var(--navy);border:0;border-radius:6px;padding:8px 14px;font:600 15px "Source Sans 3",sans-serif;min-height:40px}
 main{display:grid;grid-template-columns:360px 1fr;min-height:0}
 #panel{overflow-y:auto;border-right:1px solid var(--line);background:var(--paper);padding:14px 16px 24px}
@@ -102,6 +105,7 @@ footer a{color:var(--soft)}
  header p{display:none}
  #toggle{display:block}
  header{flex-wrap:wrap;gap:8px 12px}
+ .insta span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
  main{grid-template-columns:1fr;position:relative}
  #panel{position:absolute;left:0;right:0;bottom:0;max-height:62%;z-index:1000;border-right:0;border-top:2px solid var(--navy);border-radius:14px 14px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.18);transform:translateY(100%);transition:transform .25s;padding-bottom:max(24px,env(safe-area-inset-bottom))}
  #panel.open{transform:none}
@@ -113,7 +117,8 @@ footer a{color:var(--soft)}
 <header>
  <h1>Oxford <span>Pilgrims</span></h1>
  <p>An open research map of Britain's ancient sites, legends and landscape</p>
- <div class="kofi">
+ <div class="hlinks">
+  <a class="insta" href="https://www.instagram.com/oxfordpilgrims" target="_blank" rel="noopener" aria-label="Oxford Pilgrims on Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
   <script src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
   <script>kofiwidget2.init('Support this map', '#5b6b3a', 'B1I02CRNAN');kofiwidget2.draw();</script>
   <noscript><a href="https://ko-fi.com/B1I02CRNAN" target="_blank" rel="noopener" style="color:#c9a646">Support this map on Ko-fi</a></noscript>

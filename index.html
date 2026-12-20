@@ -104,9 +104,11 @@ details.sec>summary h2{margin:6px 0}
 #info figure{margin:0;flex:0 0 auto;width:220px}
 #info figure img{width:220px;height:150px;object-fit:cover;border-radius:6px;display:block}
 #info figcaption{font-size:12px;color:var(--soft);margin-top:3px}
-.warn{font-size:13px;color:#7a2b1f}
+.warn{font-size:13px;color:#7a2b1f;margin:6px 0 0}
 footer{font-size:12.5px;color:var(--soft);margin-top:18px;line-height:1.45}
 footer a{color:var(--soft)}
+footer h3{font:600 12px/1.2 "Source Sans 3",sans-serif;letter-spacing:.06em;text-transform:uppercase;margin:0 0 6px}
+footer p{margin:0 0 6px}
 a.suggest{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:8px 14px;border-radius:6px;background:var(--moss);color:#fff;font:600 14px "Source Sans 3",sans-serif;text-decoration:none}
 a.suggest span{font-weight:400;opacity:.9}
 a.suggest:hover,a.suggest:focus-visible{background:#4a5830}
@@ -172,6 +174,7 @@ a.suggest:hover,a.suggest:focus-visible{background:#4a5830}
    <summary><h2>Scheduled monuments</h2></summary>
    <div class="quick"><button data-g="m" data-v="1">Show all</button><button data-g="m" data-v="0">Hide all</button></div>
    <div id="mlayers"></div>
+   <p class="warn">Scheduled monuments are protected by law.</p>
   </details>
   <details class="sec" id="sec-contribute" open>
    <summary><h2>Contributions</h2></summary>
@@ -180,8 +183,8 @@ a.suggest:hover,a.suggest:focus-visible{background:#4a5830}
    <p class="hint">Using GitHub? <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">How to contribute</a> · <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/issues/new" target="_blank" rel="noopener">Open an issue</a></p>
   </details>
   <footer>
+   <h3>Data and credits</h3>
    <p>Monuments from Historic England's National Heritage List (England only), sorted into types by name, so a few will be in the wrong group. Research layers are from our reading notes; positions marked "approximate" still need checking.</p>
-   <p class="warn">Scheduled monuments are protected by law.</p>
    <p>Contains Historic England data © Historic England 2026, Open Government Licence. Map © OpenStreetMap contributors (Esri topographic map when opened from a file). Satellite © Esri. Historic maps reproduced with the permission of the National Library of Scotland.</p>
   </footer>
  </aside>

@@ -195,7 +195,7 @@ const OS6=[['anglesey',[53.107,-4.7082,53.4431,-3.9588]],['bedfordshire',[51.801
 const os6=L.layerGroup(OS6.map(([n,b])=>L.tileLayer((n==='yorkshireV'?'https://geo.nls.uk/mapdata3/os/six-inch-':'https://mapseries-tilesets.s3.amazonaws.com/os/six-inch-')+n+'/{z}/{x}/{y}.png',{bounds:[[b[0],b[1]],[b[2],b[3]]],maxZoom:19,maxNativeZoom:16,minZoom:9,attribution:'OS Six Inch 1843-1882, courtesy of the <a href="https://maps.nls.uk/os/6inch-england-and-wales/" target="_blank" rel="noopener">National Library of Scotland</a>'})).concat([L.tileLayer('https://mapseries-tilesets.s3.amazonaws.com/os/6inchfirst/{z}/{x}/{y}.png',{bounds:[[54.5,-9.4],[60.9,-0.6]],maxZoom:19,maxNativeZoom:16,minZoom:9})]));
 bases.os6=os6;
 bases.lidar=L.tileLayer.wms('https://environment.data.gov.uk/spatialdata/lidar-composite-digital-terrain-model-dtm-1m/wms',{layers:'Lidar_Composite_Hillshade_DTM_1m',styles:'',format:'image/png',transparent:true,version:'1.3.0',maxZoom:19,attribution:'LiDAR hillshade © Environment Agency, <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/" target="_blank" rel="noopener">Open Government Licence</a>'});
-const HIST=new Set(['os1','os6','lidar']);
+const HIST=new Set(['sat','os1','os6','lidar']); // layers drawn over the modern map, with the fade slider
 let base=bases.osm.addTo(map),under=null;
 const fade=document.getElementById('fade'),fadeBox=document.getElementById('fadebox'),zoomNote=document.getElementById('zoomnote');
 function setOpacity(){const o=fade.value/100;if(base.setOpacity)base.setOpacity(o);else base.eachLayer(l=>l.setOpacity(o));}

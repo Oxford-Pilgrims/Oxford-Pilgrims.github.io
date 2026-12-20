@@ -26,7 +26,9 @@ header{display:flex;align-items:center;gap:16px;padding:10px max(16px,2vw);paddi
 header h1{font:700 26px/1 "Cormorant Garamond",Georgia,serif;margin:0;letter-spacing:-.01em}
 header h1 span{color:var(--gold)}
 header p{margin:0;font-size:14px;opacity:.85}
-#toggle{display:none;margin-left:auto;background:var(--gold);color:var(--navy);border:0;border-radius:6px;padding:8px 14px;font:600 15px "Source Sans 3",sans-serif;min-height:40px}
+.kofi{margin-left:auto;flex:none}
+.kofi .btn-container{display:block}
+#toggle{display:none;background:var(--gold);color:var(--navy);border:0;border-radius:6px;padding:8px 14px;font:600 15px "Source Sans 3",sans-serif;min-height:40px}
 main{display:grid;grid-template-columns:360px 1fr;min-height:0}
 #panel{overflow-y:auto;border-right:1px solid var(--line);background:var(--paper);padding:14px 16px 24px}
 #map{height:100%;background:var(--paper2)}
@@ -99,6 +101,7 @@ footer a{color:var(--soft)}
 @media (max-width:760px){
  header p{display:none}
  #toggle{display:block}
+ header{flex-wrap:wrap;gap:8px 12px}
  main{grid-template-columns:1fr;position:relative}
  #panel{position:absolute;left:0;right:0;bottom:0;max-height:62%;z-index:1000;border-right:0;border-top:2px solid var(--navy);border-radius:14px 14px 0 0;box-shadow:0 -6px 18px rgba(0,0,0,.18);transform:translateY(100%);transition:transform .25s;padding-bottom:max(24px,env(safe-area-inset-bottom))}
  #panel.open{transform:none}
@@ -110,6 +113,11 @@ footer a{color:var(--soft)}
 <header>
  <h1>Oxford <span>Pilgrims</span></h1>
  <p>An open research map of Britain's ancient sites, legends and landscape</p>
+ <div class="kofi">
+  <script src="https://storage.ko-fi.com/cdn/widget/Widget_2.js"></script>
+  <script>kofiwidget2.init('Support this map', '#5b6b3a', 'B1I02CRNAN');kofiwidget2.draw();</script>
+  <noscript><a href="https://ko-fi.com/B1I02CRNAN" target="_blank" rel="noopener" style="color:#c9a646">Support this map on Ko-fi</a></noscript>
+ </div>
  <button id="toggle" aria-expanded="false" aria-controls="panel">Layers</button>
 </header>
 <main>

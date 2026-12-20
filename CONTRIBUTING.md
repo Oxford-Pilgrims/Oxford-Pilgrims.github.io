@@ -4,7 +4,9 @@ Thank you for helping. This is an open research map of Britain's ancient sites, 
 
 ## Ways to help
 
-**No GitHub skills needed: open an Issue.** Click **Issues → New issue** at the top of this repository and tell us:
+**No account needed: use the suggestion form.** Fill in the [Suggest a change form](https://tally.so/r/gbAlDD) and we'll add it for you.
+
+**Have a GitHub account? Open an Issue.** Click **Issues → New issue** at the top of this repository and tell us:
 - the place (name, and a grid reference, postcode or map link if you can);
 - what you want added or corrected;
 - your source (book and page, article, website, or "my own visit").

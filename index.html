@@ -37,6 +37,14 @@ main{display:grid;grid-template-columns:360px 1fr;min-height:0}
 #map{height:100%;background:var(--paper2)}
 h2{font:700 20px/1.1 "Cormorant Garamond",Georgia,serif;margin:18px 0 8px}
 h2:first-child{margin-top:0}
+details.sec{border-bottom:1px solid var(--line);padding:2px 0 8px;margin-bottom:6px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:40px;border-radius:5px}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"";width:9px;height:9px;border-right:2px solid var(--moss);border-bottom:2px solid var(--moss);transform:rotate(45deg) translate(-2px,-2px);flex:none;margin-right:6px;transition:transform .15s}
+details.sec[open]>summary::after{transform:rotate(-135deg) translate(-2px,-2px)}
+details.sec>summary:focus-visible{outline:2px solid var(--moss);outline-offset:2px}
+details.sec>summary h2{margin:6px 0}
+@media (prefers-reduced-motion:reduce){details.sec>summary::after{transition:none}}
 .search{position:relative}
 .search input{width:100%;font:16px "Source Sans 3",sans-serif;padding:9px 12px;border:1px solid #b9ad92;border-radius:6px;background:#fffdf7;color:var(--ink)}
 #results{list-style:none;margin:6px 0 0;padding:0;max-height:240px;overflow-y:auto}
@@ -82,7 +90,7 @@ h2:first-child{margin-top:0}
 .layer small{color:var(--soft);font-variant-numeric:tabular-nums}
 .quick{display:flex;gap:10px;font-size:13px;margin:-2px 0 4px}
 .quick button{background:none;border:0;padding:0;color:var(--moss);text-decoration:underline;cursor:pointer;font:inherit}
-#info{margin-top:6px;padding:12px 14px;border-radius:8px;background:#fffdf7;border:1px solid var(--line)}
+#info{margin:6px 0 10px;padding:12px 14px;border-radius:8px;background:#fffdf7;border:1px solid var(--line)}
 #info h3{font:700 21px/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 4px}
 #info .tag{font-size:13px;color:var(--soft);margin:0 0 8px}
 #info p{margin:0 0 8px;white-space:pre-line}
@@ -127,30 +135,40 @@ footer a{color:var(--soft)}
 </header>
 <main>
  <aside id="panel">
-  <h2>Find a place</h2>
-  <div class="search"><input id="q" type="search" placeholder="Barrow, hillfort, Stratford…" autocomplete="off" aria-label="Search sites"></div>
-  <ul id="results"></ul>
+  <details class="sec" id="sec-find" open>
+   <summary><h2>Find a place</h2></summary>
+   <div class="search"><input id="q" type="search" placeholder="Barrow, hillfort, Stratford…" autocomplete="off" aria-label="Search sites"></div>
+   <ul id="results"></ul>
+  </details>
   <div id="info" hidden></div>
-  <h2>Base map</h2>
-  <div class="bases" id="bases">
-   <label><input type="radio" name="base" value="osm" checked><span>Map</span></label>
-   <label><input type="radio" name="base" value="sat"><span>Satellite</span></label>
-   <label><input type="radio" name="base" value="os1"><span>OS 1885–1900</span></label>
-   <label><input type="radio" name="base" value="os6"><span>OS six-inch 1840s–80s</span></label>
-   <label><input type="radio" name="base" value="lidar"><span>LiDAR (England)</span></label>
-  </div>
-  <div id="fadebox" class="fadebox" hidden><label for="fade">Modern map ↔ selected layer</label><input type="range" id="fade" min="0" max="100" value="100"><p id="zoomnote" class="znote" hidden>Zoom in closer to see the six-inch map.</p></div>
-  <h2>Draw on the map</h2>
-  <p class="hint">Draw lines, shapes and pins, and add a note to each. Drawings are kept in this browser only, so export them to keep or share them.</p>
-  <div class="dbtns"><button type="button" id="drawToggle" class="btn" aria-pressed="false">Start drawing</button><label class="btn" for="dimport">Import KML or GeoJSON</label><input type="file" id="dimport" accept=".kml,.geojson,.json" hidden></div>
-  <ul id="dlist"></ul>
-  <div class="dbtns" id="dexport" hidden><button type="button" class="btn" data-x="kml">Export KML</button><button type="button" class="btn" data-x="geojson">Export GeoJSON</button><button type="button" class="btn ghost" id="dclear">Clear all</button></div>
-  <h2>Our research</h2>
-  <div class="quick"><button data-g="r" data-v="1">Show all</button><button data-g="r" data-v="0">Hide all</button></div>
-  <div id="rlayers"></div>
-  <h2>Scheduled monuments</h2>
-  <div class="quick"><button data-g="m" data-v="1">Show all</button><button data-g="m" data-v="0">Hide all</button></div>
-  <div id="mlayers"></div>
+  <details class="sec" id="sec-basemap" open>
+   <summary><h2>Base map</h2></summary>
+   <div class="bases" id="bases">
+    <label><input type="radio" name="base" value="osm" checked><span>Map</span></label>
+    <label><input type="radio" name="base" value="sat"><span>Satellite</span></label>
+    <label><input type="radio" name="base" value="os1"><span>OS 1885–1900</span></label>
+    <label><input type="radio" name="base" value="os6"><span>OS six-inch 1840s–80s</span></label>
+    <label><input type="radio" name="base" value="lidar"><span>LiDAR (England)</span></label>
+   </div>
+   <div id="fadebox" class="fadebox" hidden><label for="fade">Modern map ↔ selected layer</label><input type="range" id="fade" min="0" max="100" value="100"><p id="zoomnote" class="znote" hidden>Zoom in closer to see the six-inch map.</p></div>
+  </details>
+  <details class="sec" id="sec-draw">
+   <summary><h2>Draw on the map</h2></summary>
+   <p class="hint">Draw lines, shapes and pins, and add a note to each. Drawings are kept in this browser only, so export them to keep or share them.</p>
+   <div class="dbtns"><button type="button" id="drawToggle" class="btn" aria-pressed="false">Start drawing</button><label class="btn" for="dimport">Import KML or GeoJSON</label><input type="file" id="dimport" accept=".kml,.geojson,.json" hidden></div>
+   <ul id="dlist"></ul>
+   <div class="dbtns" id="dexport" hidden><button type="button" class="btn" data-x="kml">Export KML</button><button type="button" class="btn" data-x="geojson">Export GeoJSON</button><button type="button" class="btn ghost" id="dclear">Clear all</button></div>
+  </details>
+  <details class="sec" id="sec-research">
+   <summary><h2>Our research</h2></summary>
+   <div class="quick"><button data-g="r" data-v="1">Show all</button><button data-g="r" data-v="0">Hide all</button></div>
+   <div id="rlayers"></div>
+  </details>
+  <details class="sec" id="sec-monuments">
+   <summary><h2>Scheduled monuments</h2></summary>
+   <div class="quick"><button data-g="m" data-v="1">Show all</button><button data-g="m" data-v="0">Hide all</button></div>
+   <div id="mlayers"></div>
+  </details>
   <footer>
    <p>Monuments from Historic England's National Heritage List (England only), sorted into types by name, so a few will be in the wrong group. Research layers are from our reading notes; positions marked "approximate" still need checking.</p>
    <p><strong>Help build this map.</strong> Spotted a mistake, or know a site, source or story we've missed? <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">How to contribute</a> · <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/issues/new" target="_blank" rel="noopener">Suggest a change</a></p>
@@ -380,6 +398,9 @@ res.addEventListener('click',e=>{const li=e.target.closest('li[data-i]');if(li)p
 res.addEventListener('keydown',e=>{if(e.key==='Enter'){const li=e.target.closest('li[data-i]');if(li)pick(+li.dataset.i);}});
 // mobile panel
 const panel=document.getElementById('panel'),tg=document.getElementById('toggle');
+// remember which sidebar sections are open, per browser
+document.querySelectorAll('details.sec').forEach(d=>{const k='op-sec-'+d.id;try{const v=localStorage.getItem(k);if(v!==null)d.open=v==='1';}catch(e){}
+ d.addEventListener('toggle',()=>{try{localStorage.setItem(k,d.open?'1':'0');}catch(e){}});});
 function openPanel(force){const o=force===undefined?!panel.classList.contains('open'):force;panel.classList.toggle('open',o);tg.setAttribute('aria-expanded',o);tg.textContent=o?'Map':'Layers';}
 tg.addEventListener('click',()=>openPanel());
 }

@@ -107,9 +107,10 @@ details.sec>summary h2{margin:6px 0}
 .warn{font-size:13px;color:#7a2b1f}
 footer{font-size:12.5px;color:var(--soft);margin-top:18px;line-height:1.45}
 footer a{color:var(--soft)}
-footer a.suggest{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:8px 14px;border-radius:6px;background:var(--moss);color:#fff;font:600 14px "Source Sans 3",sans-serif;text-decoration:none}
-footer a.suggest span{font-weight:400;opacity:.9}
-footer a.suggest:hover,footer a.suggest:focus-visible{background:#4a5830}
+a.suggest{display:inline-flex;align-items:center;gap:4px;min-height:40px;padding:8px 14px;border-radius:6px;background:var(--moss);color:#fff;font:600 14px "Source Sans 3",sans-serif;text-decoration:none}
+a.suggest span{font-weight:400;opacity:.9}
+a.suggest:hover,a.suggest:focus-visible{background:#4a5830}
+.hint a{color:var(--moss)}
 .leaflet-container{font:14px "Source Sans 3",sans-serif}
 .leaflet-tooltip{font-size:13px}
 @media (max-width:760px){
@@ -172,11 +173,14 @@ footer a.suggest:hover,footer a.suggest:focus-visible{background:#4a5830}
    <div class="quick"><button data-g="m" data-v="1">Show all</button><button data-g="m" data-v="0">Hide all</button></div>
    <div id="mlayers"></div>
   </details>
+  <details class="sec" id="sec-contribute" open>
+   <summary><h2>Contributions</h2></summary>
+   <p class="hint">This map is built by curious people like you. Know a site, a local legend or a source we've missed? Spotted something in the wrong place? Tell us, and we'll add it. You can be credited by name if you like.</p>
+   <p><a class="suggest" href="https://tally.so/r/gbAlDD" target="_blank" rel="noopener">Suggest a change <span>(no account needed)</span></a></p>
+   <p class="hint">Using GitHub? <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">How to contribute</a> · <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/issues/new" target="_blank" rel="noopener">Open an issue</a></p>
+  </details>
   <footer>
    <p>Monuments from Historic England's National Heritage List (England only), sorted into types by name, so a few will be in the wrong group. Research layers are from our reading notes; positions marked "approximate" still need checking.</p>
-   <p><strong>Help build this map.</strong> Spotted a mistake, or know a site, source or story we've missed?</p>
-   <p><a class="suggest" href="https://tally.so/r/gbAlDD" target="_blank" rel="noopener">Suggest a change <span>(no account needed)</span></a></p>
-   <p>Using GitHub? <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener">How to contribute</a> · <a href="https://github.com/Oxford-Pilgrims/Oxford-Pilgrims.github.io/issues/new" target="_blank" rel="noopener">Open an issue</a></p>
    <p class="warn">Scheduled monuments are protected by law.</p>
    <p>Contains Historic England data © Historic England 2026, Open Government Licence. Map © OpenStreetMap contributors (Esri topographic map when opened from a file). Satellite © Esri. Historic maps reproduced with the permission of the National Library of Scotland.</p>
   </footer>

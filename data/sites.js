@@ -74,3 +74,41 @@ window.SITES={
 }
 };
 SITES["Avebury"]=SITES["Avebury henge"];
+
+// Photos added from the Captain's own collection. A number is a Historic England list entry,
+// for sites that are on the map only as a scheduled monument.
+[
+ [["Avebury henge"],[{f:"avebury-standing-stone.jpg",cap:"One of the standing stones",d:"8 Apr 2020"},
+  {f:"avebury-ditch.jpg",cap:"The great ditch",d:"9 Apr 2020"}]],
+ [["Windmill Hill"],[{f:"windmill-hill-path.jpg",cap:"The path up Windmill Hill",d:"9 Apr 2020"},
+  {f:"windmill-hill-view.jpg",cap:"Looking out from the hill",d:"9 Apr 2020"}]],
+ [["Silbury Hill"],[{f:"silbury-hill-meadow.jpg",cap:"Silbury Hill from the meadow",d:"8 Apr 2020"},
+  {f:"silbury-hill-bridge.jpg",cap:"The hill from the stream",d:"8 Apr 2020"}]],
+ [["West Kennet Long Barrow"],[{f:"west-kennet-long-barrow-front.jpg",cap:"The sarsen façade",d:"8 Apr 2020"},
+  {f:"west-kennet-long-barrow-entrance.jpg",cap:"The entrance passage",d:"23 Feb 2021"}]],
+ [[1015547],[{f:"west-kennet-avenue-stones.jpg",cap:"Stones of the Avenue",d:"23 Feb 2021"},
+  {f:"west-kennet-avenue-line.jpg",cap:"The line of the Avenue",d:"23 Feb 2021"}]],
+ [[1013802],[{f:"carn-euny-walls.jpg",cap:"House walls in the village",d:"13 Sep 2022"},
+  {f:"carn-euny-fogou.jpg",cap:"The fogou, the underground passage",d:"13 Sep 2022"}]],
+ [["Rollright Stones"],[{f:"rollright-kings-men.jpg",cap:"The King's Men circle",d:"16 Jan 2020"},
+  {f:"rollright-king-stone.jpg",cap:"The King Stone",d:"16 Jan 2020"}]],
+ [["Dorchester Big Rings henge", "Dorchester Big Rings Henge", "Dorchester Henge"],[{f:"dorchester-henge-lake.jpg",cap:"The lake where the henge stood",d:"6 Dec 2020"},
+  {f:"dorchester-henge-willow.jpg",cap:"Willow in the mist on the lake",d:"6 Dec 2020"}]],
+ [[1006364],[{f:"dyke-hills-mist.jpg",cap:"The bank in mist",d:"6 Dec 2020"},
+  {f:"dyke-hills-view.jpg",cap:"View from the Dyke Hills",d:"9 Jun 2021"}]],
+ [[1018722],[{f:"brightwell-barrow.jpg",cap:"The barrow under its clump of trees",d:"20 Aug 2020"}]],
+ [["Sinoden Hill, Wittenham Clumps", "Round Hill, Wittenham Clumps", "Round Hill Wittenham Clump", "Wittenham Clump Earthworks"],[{f:"wittenham-clumps-fields.jpg",cap:"The Clumps across the fields",d:"14 Jan 2021"},
+  {f:"wittenham-clumps-thames.jpg",cap:"The Clumps from the Thames side",d:"13 Jan 2020"}]],
+ [[1011087],[{f:"arbor-low-stones.jpg",cap:"The fallen stones inside the bank",d:"28 Feb 2021"},
+  {f:"arbor-low-slabs.jpg",cap:"Limestone slabs",d:"28 Feb 2021"}]],
+ [[1008007],[{f:"nine-stone-close-group.jpg",cap:"The standing stones",d:"4 Aug 2021"},
+  {f:"nine-stone-close-stone.jpg",cap:"The tallest stones close up",d:"4 Aug 2021"}]],
+ [["Uffington Castle"],[{f:"uffington-castle-bank-ditch.jpg",cap:"Bank and ditch",d:"20 Jan 2020"},
+  {f:"uffington-ridgeway.jpg",cap:"Castle hill from the Ridgeway side",d:"25 Mar 2023"}]],
+ [["Wayland's Smithy"],[{f:"waylands-smithy-summer.jpg",cap:"The façade in summer",d:"25 Jun 2021"},
+  {f:"waylands-smithy-mist.jpg",cap:"The barrow in winter mist",d:"23 Dec 2021"}]],
+ [["Alfred's Castle and Ashdown House"],[{f:"alfreds-castle-mist.jpg",cap:"Mist near Alfred's Castle",d:"27 Nov 2020"},
+  {f:"alfreds-castle-fields.jpg",cap:"Fields near Alfred's Castle",d:"27 Nov 2020"}]],
+ [["Woolstone"],[{f:"woolstone-springs-stream.jpg",cap:"The spring stream",d:"20 Jan 2020"},
+  {f:"woolstone-springs-wood.jpg",cap:"Springs in the wood",d:"20 Jan 2020"}]],
+].forEach(([keys,photos])=>keys.forEach(k=>{const s=SITES[k]||(SITES[k]={});s.photos=(s.photos||[]).concat(photos);}));

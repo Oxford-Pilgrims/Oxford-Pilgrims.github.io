@@ -157,3 +157,26 @@ SITES["1013802"].photos.push(
  {f:"carn-euny-walk-summit.jpg",cap:"Rocky hilltop on the walk to Carn Euny",d:"13 Sep 2022"},
  {f:"carn-euny-walk-moor.jpg",cap:"Moorland on the walk to Carn Euny",d:"13 Sep 2022"}
 );
+
+SITES["Nine Ladies, Stanton Moor"]={
+ about:"Ten stones, despite the name. English Heritage says nine stand and the tenth has fallen, and that it was found in 1977. It says most monuments on the moor are thought to be Bronze Age, about 3,000 to 4,000 years old, but that there is little evidence for when or why this circle was built. The Derbyshire record says a dig in 2000 found nothing around the King Stone, and that the diggers thought it had been reshaped and put up again at another time.",
+ legend:"The story told here is that nine women were turned to stone for dancing on the Sabbath, and that the King Stone is their fiddler. When Hayman Rooke recorded the circle in 1782, local people already called it the Nine Ladies. What the ring was for is still open: ceremony, burial, a boundary marker and a seasonal meeting place have all been suggested.",
+ links:[
+  {t:"English Heritage: history of Nine Ladies",u:"https://www.english-heritage.org.uk/visit/places/nine-ladies-stone-circle/history"},
+  {t:"Derbyshire Historic Environment Record",u:"https://her.derbyshire.gov.uk/Monument/MDR3735"},
+  {t:"Historic England: Stanton Moor, which includes the circle",u:"https://historicengland.org.uk/listing/the-list/list-entry/1009300"}
+ ],
+ photos:[
+  {f:"nine-ladies-outlier.jpg",cap:"The stone standing apart, with the circle behind",d:"4 Aug 2021"},
+  {f:"nine-ladies-stone.jpg",cap:"One of the stones, close up",d:"4 Aug 2021"}
+ ]
+};
+
+// Stanton Moor, keyed by list entry number.
+SITES["1009300"]={
+ about:"A gritstone moor with a great many old remains. Historic England counts over 120 cairns, three embanked stone circles, ring cairns and the King Stone, and calls the main group Bronze Age. English Heritage says more than 70 cairns and barrows are known, so the count depends on who is counting. Nine Ladies has its own entry nearby.",
+ photos:[
+  {f:"stanton-moor-heather.jpg",cap:"Heather on the moor",d:"4 Aug 2021"},
+  {f:"stanton-moor-path.jpg",cap:"The path across the moor",d:"4 Aug 2021"}
+ ]
+};

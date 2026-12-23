@@ -137,3 +137,23 @@ SITES["1017045"]={
   {f:"sancreed-holy-well.jpg",cap:"The well entrance and cloths on the tree",d:"15 Sep 2022"}
  ]
 };
+
+SITES["Six Barrows, West Kennet"]={
+ about:"Two groups of round barrows, close together on the west side of the Ridgeway. Historic England lists six in the first group and calls them Bronze Age, but gives no date for these mounds themselves, only a general range of about 2000 to 700 BC for cemeteries of this kind. It says one of the six is ploughed flat and shows only from the air. At the second group's position it lists a single bowl barrow, with a pair of barrows a little to the west.",
+ legend:"What was found comes from old digs, as reported by Historic England. In the first group, Thurnam dug in 1857, and the Cunningtons and Ponting in 1882. They reported cremations, a crouched skeleton in a grave ringed by a double circle of sarsens, and pottery. Colt Hoare reported a cremation and a small 'incense cup' from the barrow at the second position. The Modern Antiquarian gives 'Seofon Barrows' and 'Sevenbarrow Hill' as other names for the wider Overton Hill cemetery. Why the barrows stand here, and for whom, is still open.",
+ links:[
+  {t:"Historic England: group of six round barrows",u:"https://historicengland.org.uk/listing/the-list/list-entry/1008102"},
+  {t:"Historic England: bowl barrow at the second position",u:"https://historicengland.org.uk/listing/the-list/list-entry/1008100"},
+  {t:"The Modern Antiquarian: Overton Hill",u:"https://www.themodernantiquarian.com/site/29"}
+ ],
+ photos:[
+  {f:"six-barrows-beeches.jpg",cap:"One of the barrows under its beech trees",d:"8 Apr 2020"},
+  {f:"six-barrows-second-group.jpg",cap:"A barrow in the second group",d:"8 Apr 2020"}
+ ]
+};
+
+// Carn Euny: two more from the walk there on the same day (list entry 1013802).
+SITES["1013802"].photos.push(
+ {f:"carn-euny-walk-summit.jpg",cap:"Rocky hilltop on the walk to Carn Euny",d:"13 Sep 2022"},
+ {f:"carn-euny-walk-moor.jpg",cap:"Moorland on the walk to Carn Euny",d:"13 Sep 2022"}
+);

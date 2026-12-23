@@ -193,10 +193,12 @@ a.suggest:hover,a.suggest:focus-visible{background:#4a5830}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@geoman-io/leaflet-geoman-free@2.18.3/dist/leaflet-geoman.js"></script>
-<script src="data/research.js"></script>
 <script src="data/monuments.js"></script>
-<script src="data/sites.js"></script>
-<script src="data/battlefields.js"></script>
+<script>
+// Browsers keep a copy of each file for ten minutes, so a refresh soon after an update could still show the old map.
+// The files we edit get a new address on every visit, so they are always fresh. monuments.js is large and rarely changes.
+for(const f of ['research','sites','battlefields'])document.write('<script src="data/'+f+'.js?t='+Date.now()+'"><\/script>');
+</script>
 <script>
 {
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

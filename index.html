@@ -309,7 +309,7 @@ const mcount={};
 MONUMENTS.m.forEach(([la,lo,k,id,nm])=>{
  const key=MONUMENTS.types[k][0],lab=MONUMENTS.types[k][1];mcount[key]=(mcount[key]||0)+1;
  const g=grp('m:'+key,mClu);
- const open=()=>show(`<h3>${esc(nm)}</h3><p class="tag">Scheduled monument · ${esc(lab)}</p><p><a href="https://historicengland.org.uk/listing/the-list/list-entry/${id}" target="_blank" rel="noopener">Historic England list entry ${id}</a></p><p class="warn">Scheduled monument, protected by law.</p>`);
+ const open=()=>show(`<h3>${esc(nm)}</h3><p class="tag">Scheduled monument · ${esc(lab)}</p><p><a href="https://historicengland.org.uk/listing/the-list/list-entry/${id}" target="_blank" rel="noopener">Historic England list entry ${id}</a></p><p class="warn">Scheduled monument, protected by law.</p>${siteHtml(id)}`);
  const lyr=L.marker([la,lo],{icon:iconFor(key,MC[key],'m'),title:nm,alt:nm}).bindTooltip(esc(nm)).on('click',open);
  g.pts.push(lyr);index.push({n:nm,t:lab,ll:[la,lo],open,lyr,k:'m:'+key,clu:mClu});
 });

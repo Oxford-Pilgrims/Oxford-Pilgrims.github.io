@@ -183,3 +183,25 @@ SITES["Stanton Moor"]={
   {f:"stanton-moor-path.jpg",cap:"The path across the moor",d:"4 Aug 2021"}
  ]
 };
+
+// Sancreed churchyard crosses, keyed by list entry number.
+SITES["1015077"]={
+ about:"A tall carved cross beside the south wall of Sancreed church. Historic England describes a figure of Christ on one face, knotwork and key patterns on the others, and the cut name 'RUNHO', usually taken to be the carver's. It suggests a tenth-century date from the carving. The shaft was found built into the church wall in 1881 and joined to a head that was kept on the churchyard wall.",
+ photos:[
+  {f:"sancreed-church-cross-front.jpg",cap:"The cross by the church wall",d:"15 Sep 2022"},
+  {f:"sancreed-church-cross-back.jpg",cap:"The carved patterns on the other side",d:"15 Sep 2022"}
+ ]
+};
+SITES["1015615"]={
+ about:"A tall cross beside the path to the church porch at Sancreed. Historic England reads it as a memorial stone first, dated to the sixth century from worn lettering, later turned upside down and made into a cross, probably in the 12th century. The round base came from a farm nearby in 1895.",
+ photos:[
+  {f:"sancreed-path-cross-church.jpg",cap:"The cross on the path to Sancreed church",d:"15 Sep 2022"},
+  {f:"sancreed-path-cross-head.jpg",cap:"The worn head and shaft",d:"15 Sep 2022"}
+ ]
+};
+SITES["1015055"]={
+ about:"A round cross-head set on the churchyard wall at Sancreed. Historic England says the vicar found it in a ditch on the Trannack estate in 1887, about to be used as hedge stone. Where it first stood is not known.",
+ photos:[
+  {f:"sancreed-wall-cross.jpg",cap:"The cross-head on the churchyard wall",d:"15 Sep 2022"}
+ ]
+};

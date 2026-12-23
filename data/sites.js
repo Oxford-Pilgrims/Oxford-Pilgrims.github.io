@@ -183,3 +183,46 @@ SITES["Stanton Moor"]={
   {f:"stanton-moor-path.jpg",cap:"The path across the moor",d:"4 Aug 2021"}
  ]
 };
+
+// Sancreed churchyard crosses, keyed by list entry number.
+SITES["1015077"]={
+ about:"A tall carved cross beside the south wall of Sancreed church. Historic England describes a figure of Christ on one face, knotwork and key patterns on the others, and the cut name 'RUNHO', usually taken to be the carver's. It suggests a tenth-century date from the carving. The shaft was found built into the church wall in 1881 and joined to a head that was kept on the churchyard wall.",
+ photos:[
+  {f:"sancreed-church-cross-front.jpg",cap:"The cross by the church wall",d:"15 Sep 2022"},
+  {f:"sancreed-church-cross-back.jpg",cap:"The carved patterns on the other side",d:"15 Sep 2022"}
+ ]
+};
+SITES["1015615"]={
+ about:"A tall cross beside the path to the church porch at Sancreed. Historic England reads it as a memorial stone first, dated to the sixth century from worn lettering, later turned upside down and made into a cross, probably in the 12th century. The round base came from a farm nearby in 1895.",
+ photos:[
+  {f:"sancreed-path-cross-church.jpg",cap:"The cross on the path to Sancreed church",d:"15 Sep 2022"},
+  {f:"sancreed-path-cross-head.jpg",cap:"The worn head and shaft",d:"15 Sep 2022"}
+ ]
+};
+SITES["1015055"]={
+ about:"A round cross-head set on the churchyard wall at Sancreed. Historic England says the vicar found it in a ditch on the Trannack estate in 1887, about to be used as hedge stone. Where it first stood is not known.",
+ photos:[
+  {f:"sancreed-wall-cross.jpg",cap:"The cross-head on the churchyard wall",d:"15 Sep 2022"}
+ ]
+};
+
+// Boskenna Cross and the Boscawen-Ros stone, keyed by list entry number.
+SITES["1007955"]={
+ about:"A small old cross-head on a stack of round stones, by the coast road. Historic England says the head was found buried in the hedge in 1869, when the bank was cut back, and that the lowest stone is part of a cider press. The Northern Antiquarian says traffic knocked it down more than once, and that it was moved to where it stands now in the 1940s.",
+ links:[
+  {t:"The Northern Antiquarian: Boskenna Cross",u:"https://www.thenorthernantiquarian.org/tag/boskenna/"}
+ ],
+ photos:[
+  {f:"boskenna-cross.jpg",cap:"The cross on its round stones",d:"15 Sep 2022"},
+  {f:"boskenna-cross-head.jpg",cap:"The head and shaft",d:"15 Sep 2022"}
+ ]
+};
+SITES["1004275"]={
+ about:"The Boscawen-Ros stone, standing alone in a field above the sea and up to 2.4 m tall. It was known locally as the Longstone, and the field was called Higher Long Stone in 1840. Historic England gives no date for this stone, only a general range from the late Stone Age to the Bronze Age for stones like it.",
+ links:[
+  {t:"The Modern Antiquarian: Boscawen-Ros",u:"https://www.themodernantiquarian.com/site/3123/boscawen-ros"}
+ ],
+ photos:[
+  {f:"boscawen-ros-stone.jpg",cap:"The stone with the sea behind",d:"15 Sep 2022"}
+ ]
+};

@@ -112,3 +112,28 @@ SITES["Avebury"]=SITES["Avebury henge"];
  [["Woolstone"],[{f:"woolstone-springs-stream.jpg",cap:"The spring stream",d:"20 Jan 2020"},
   {f:"woolstone-springs-wood.jpg",cap:"Springs in the wood",d:"20 Jan 2020"}]],
 ].forEach(([keys,photos])=>keys.forEach(k=>{const s=SITES[k]||(SITES[k]={});s.photos=(s.photos||[]).concat(photos);}));
+
+// Cornwall crosses and holy well, keyed by list entry number. Places named by the photographer.
+SITES["1015060"]={
+ about:"A short, pierced stone cross-head with a carved figure, raised on a large stepped base in St Buryan churchyard. The church's own page says the head is thought to date from the 10th century, the time of King Athelstan.",
+ links:[
+  {t:"St Buryan Church: the Churchyard Cross",u:"https://stburyanchurch.org.uk/historical-church/stone-crosses71674/stone-crosses"}
+ ],
+ photos:[
+  {f:"st-buryan-cross-steps.jpg",cap:"The cross on its stepped base",d:"15 Sep 2022"},
+  {f:"st-buryan-cross-head.jpg",cap:"The carved figure on the cross-head",d:"15 Sep 2022"}
+ ]
+};
+SITES["1015816"]={
+ about:"A short round-headed cross on a rectangular stone base, at the north-east entrance to St Levan churchyard. Historic England's entry says it stands on the footpath from Rospletha and Porthcurno and still marks its original route.",
+ photos:[
+  {f:"st-levan-entrance-cross.jpg",cap:"The round-headed cross by the wall",d:"15 Sep 2022"},
+  {f:"st-levan-entrance-path.jpg",cap:"The cross beside the churchyard path",d:"15 Sep 2022"}
+ ]
+};
+SITES["1017045"]={
+ about:"Sancreed Holy Well: stone steps lead down to a small granite well chamber, close to the remains of a chapel. Visitors still leave ribbons and cloth on the tree beside it. Historic England's entry says little is recorded about the chapel's traditions and that some may have been lost.",
+ photos:[
+  {f:"sancreed-holy-well.jpg",cap:"The well entrance and cloths on the tree",d:"15 Sep 2022"}
+ ]
+};

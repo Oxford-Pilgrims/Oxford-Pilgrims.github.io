@@ -172,9 +172,12 @@ SITES["Nine Ladies, Stanton Moor"]={
  ]
 };
 
-// Stanton Moor, keyed by list entry number.
-SITES["1009300"]={
+SITES["Stanton Moor"]={
  about:"A gritstone moor with a great many old remains. Historic England counts over 120 cairns, three embanked stone circles, ring cairns and the King Stone, and calls the main group Bronze Age. English Heritage says more than 70 cairns and barrows are known, so the count depends on who is counting. Nine Ladies has its own entry nearby.",
+ links:[
+  {t:"Historic England: remains on Stanton Moor",u:"https://historicengland.org.uk/listing/the-list/list-entry/1009300"},
+  {t:"English Heritage: history of Nine Ladies and the moor",u:"https://www.english-heritage.org.uk/visit/places/nine-ladies-stone-circle/history"}
+ ],
  photos:[
   {f:"stanton-moor-heather.jpg",cap:"Heather on the moor",d:"4 Aug 2021"},
   {f:"stanton-moor-path.jpg",cap:"The path across the moor",d:"4 Aug 2021"}

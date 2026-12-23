@@ -205,3 +205,24 @@ SITES["1015055"]={
   {f:"sancreed-wall-cross.jpg",cap:"The cross-head on the churchyard wall",d:"15 Sep 2022"}
  ]
 };
+
+// Boskenna Cross and the Boscawen-Ros stone, keyed by list entry number.
+SITES["1007955"]={
+ about:"A small old cross-head on a stack of round stones, by the coast road. Historic England says the head was found buried in the hedge in 1869, when the bank was cut back, and that the lowest stone is part of a cider press. The Northern Antiquarian says traffic knocked it down more than once, and that it was moved to where it stands now in the 1940s.",
+ links:[
+  {t:"The Northern Antiquarian: Boskenna Cross",u:"https://www.thenorthernantiquarian.org/tag/boskenna/"}
+ ],
+ photos:[
+  {f:"boskenna-cross.jpg",cap:"The cross on its round stones",d:"15 Sep 2022"},
+  {f:"boskenna-cross-head.jpg",cap:"The head and shaft",d:"15 Sep 2022"}
+ ]
+};
+SITES["1004275"]={
+ about:"The Boscawen-Ros stone, standing alone in a field above the sea and up to 2.4 m tall. It was known locally as the Longstone, and the field was called Higher Long Stone in 1840. Historic England gives no date for this stone, only a general range from the late Stone Age to the Bronze Age for stones like it.",
+ links:[
+  {t:"The Modern Antiquarian: Boscawen-Ros",u:"https://www.themodernantiquarian.com/site/3123/boscawen-ros"}
+ ],
+ photos:[
+  {f:"boscawen-ros-stone.jpg",cap:"The stone with the sea behind",d:"15 Sep 2022"}
+ ]
+};
